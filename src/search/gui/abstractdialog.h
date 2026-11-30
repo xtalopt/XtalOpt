@@ -36,9 +36,9 @@ class Structure;
  *
  * @author David C. Lonie
  *
- * AbstractDialog pairs with an SearchBase class and the accompanying .ui file.
- * Edit abstractdialog.ui in Qt Designer, but don't rename any existing element,
- * and don't add tabs there - we add those in code.
+ * AbstractDialog pairs with a SearchBase class and a .ui form provided by the
+ * derived dialog (e.g. xtalopt/gui/dialog.ui). Don't rename the form elements
+ * wired below, and don't add tabs in the form - we add those in code.
  *
  * In your derived constructor, wire up the GUI with a block like this:
 @verbatim

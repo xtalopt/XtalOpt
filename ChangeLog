@@ -18,7 +18,11 @@ Improved installation and independent-package handling on macOS, Windows and Lin
 Added macOS code-signing, CPack on all platforms and third-party licenses
 Cleaned redundant helpers, settings readers and warning-prone implicit initializers
 Cleaned up tooltips from redundant defaults and obsolete content
+Cleaned up includes: removed unused ones and made indirectly pulled ones explicit
 Updated included scripts and schemes for compatibility with current code
+Fixed Linux packages to bundle the matching Qt platform plugin for various Qt build configuration
+Recorded RPATH in Linux packages so bundled libraries find their own dependencies
+Bundled newer Qt6 dependencies (md4c, b2) in Linux packages
 
 ===== Application settings, input and saved data
 
@@ -33,6 +37,7 @@ Required exact fields in current-format objective and constraint entries
 Improved runtime setting updates and rewriting of cli-runtime-options.txt
 Made the RDF similarity cutoff, bins and sigma adjustable during a run
 Added/revised settings: sshMethod, directRunCommand, forcedSpgs, IAD checks and RDF tolerance
+Added elementalFractions to restrict per-element composition ranges in variable-composition searches
 Added/revised settings for Pareto zero-weight filtering, external script timeouts and debug output
 Renamed localQueue to remoteQueue and the local queue interface to none
 Added optimizer asset-file groups using <id> <file> entries and safe plain-text GUI editing
@@ -50,6 +55,15 @@ Improved handling of the extra input files copied into a structure directory
 Consistent legacy state-file conversion on Windows and other platforms
 Prevented new searches from silently reusing leftover structure directories
 Updated and revised the output status text in results.txt and GUI
+Code now Warns about repeated single-value keywords in input and runtime files
+
+===== Genetic operations
+
+Elemental fractions apply to crossover and permucomp (the rest are unaffected) in vcsearch
+Rebalancing function is revised: adds remaning atoms randomly (instead of round-robin)
+Crossover: aims at nearest size that meets elemental fractions (smaller first); random counts if joined ones don't
+Permucomp: every split of atoms among elements is random; no longer bias towards composition edge cases
+Permutomic: affected by new rebalancing; a better distribution of added atoms among elements
 
 ===== Structure handling, geometry, and formats
 
@@ -63,11 +77,12 @@ Fixed cell rescaling, lattice validation, coordinate transforms and fractional w
 Accepted equal volume scale factors as a fixed scaled-volume target
 Fixed skewed-cell neighbor/bond handling
 Applied scaled, custom and no-IAD policies consistently in generation, validation and repair
-Adjusted random-cell and crossover generation, lattice tolerances and cell handedness
+Adjusted lattice tolerances and cell handedness
 Added warning for volume limits conflict with fixed cells or IAD limits
 Kept geometry neighbor data current after coordinate changes
 Fixed small-molecule SIESTA Z-matrices and supercell generation
 Random replacement of a structure with unsupported composition uses one from the input list
+For a replaced structure, old bonds, IAD-fix count and similarity mark are all cleared
 
 ===== Fitness, objectives, and parent selection
 
@@ -99,6 +114,7 @@ Kept unconfirmed submissions pending for manual resolution instead of resubmissi
 Improved remote path handling and CLI/libssh directory listing consistency
 Wrote generated input and job files with plain newlines on all platforms
 Improved transfer failure reporting and job cleanup
+Copy direct-run error directories only for jobs that were actually stopped
 
 ===== GUI
 
@@ -118,6 +134,15 @@ Refreshed the Spacegroup Options dialog from current settings when reopened
 Initialized custom IAD values from covalent radii after a changed formula
 Fixed tab cleanup during session reset and shutdown
 Improved cross-platform plot text sizing and table row sizing
+Removed hard-coded font and widget sizes: the GUI follows the system font and layout
+Set the main window to open at its minimum size and dialogs at the size their contents need
+Enabled high-DPI scaling for Qt5 builds
+Made the exit message clear when the GUI is started without a display
+Made all dialogs Qt instead of native platform dialogs
+Renamed the session-load dialog buttons with read-only now as default
+Allow viewing (not editing) the randSpg options dialog during active and read-only runs
+Show template-keyword and molecule-template help as tables with cell copy
+Make sure a structure is out of the queue, hull, and parent pool during manual GUI replacement
 
 ===== Output, tests, and supporting data
 
@@ -364,7 +389,7 @@ by replicating a unit cell to create a supercell for constructing the starting s
 1-7)  Optional removal of unnecessary files for VASP calculations.
 1-8)  Option to rank all current structures and export structures to a new subdirectory as .cml, CONTCAR, or .got.
 1-9)  New option to replace a failing structure with a new offspring.
-1-10) Ability to “inject” (seed) a structure mid-run.
+1-10) Ability to "inject" (seed) a structure mid-run.
 1-11) Minimum atomic separation now specified as a fraction of the sum of atomic radii, with a hard minimum.
 1-12) Set a final number of structures to be generated before termination of the search.
 1-13) Changing the minimum and maximum cell vectors now directly influences the minimum and maximum volume for the cell.

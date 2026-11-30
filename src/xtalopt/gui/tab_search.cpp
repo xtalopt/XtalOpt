@@ -19,7 +19,6 @@
 #include <xtalopt/settings.h>
 #include <xtalopt/xtalopt.h>
 
-#include <common/fileutils.h>
 #include <common/random.h>
 
 #include <QAbstractSpinBox>
@@ -29,9 +28,10 @@
 #include <QDir>
 #include <QFileDialog>
 #include <QListWidget>
-#include <QMessageBox>
+#include <QListWidgetItem>
 #include <QPushButton>
 #include <QSpinBox>
+#include <QWriteLocker>
 
 using namespace std;
 
@@ -490,7 +490,7 @@ void TabSearch::addSeed(QListWidgetItem* item)
     "VASP input (*POSCAR *CONTCAR *.vasp);;" "PWSCF input/output (*.pwscf);;"
     "CASTEP input/output (*.cell *.castep);;" "SIESTA input/output (*.fdf *.siesta);;"
     "GULP output (*.got *.gout);;" "MTP input/output (*.cfg *.mot);;" "CIF (*.cif);;"
-    "XYZ (*.xyz);;" "CML (*.cml);;" "All Files (*)", 0, QFileDialog::DontUseNativeDialog);
+    "XYZ (*.xyz);;" "CML (*.cml);;" "All Files (*)");
 
   // User canceled
   if (newFilename.isEmpty())

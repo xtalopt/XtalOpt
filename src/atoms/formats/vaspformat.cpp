@@ -22,9 +22,8 @@
 
 #include <algorithm> // for std::count()
 #include <cmath>
-#include <fstream>
 #include <iomanip>
-#include <iostream>
+#include <iterator>
 #include <sstream>
 
 #include <QStringList>

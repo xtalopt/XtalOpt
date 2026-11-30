@@ -23,6 +23,8 @@
 
 #include "ui_loadlevelerdialog.h"
 
+#include <QWidget>
+
 namespace Search {
 
 LoadLevelerConfigDialog::LoadLevelerConfigDialog(QWidget* parent, SearchBase* o,
@@ -30,6 +32,8 @@ LoadLevelerConfigDialog::LoadLevelerConfigDialog(QWidget* parent, SearchBase* o,
   : QDialog(parent), m_search(o), m_ll(p), ui(new Ui::LoadLevelerConfigDialog)
 {
   ui->setupUi(this);
+  // Open at the size the contents need.
+  adjustSize();
 }
 
 LoadLevelerConfigDialog::~LoadLevelerConfigDialog()

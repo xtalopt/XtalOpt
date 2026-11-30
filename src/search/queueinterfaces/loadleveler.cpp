@@ -21,6 +21,7 @@
 #include <search/search.h>
 
 #include <QRegularExpression>
+#include <QRegularExpressionMatch>
 
 namespace Search {
 

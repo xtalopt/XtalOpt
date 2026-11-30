@@ -23,28 +23,31 @@
 #include <search/queuemanager.h>
 #include <search/structure.h>
 #include <common/compatibility/qt_compat.h>
-#include <common/fileutils.h>
 
+#include <QAbstractScrollArea>
 #include <QAbstractSpinBox>
+#include <QAction>
 #include <QCheckBox>
+#include <QClipboard>
 #include <QComboBox>
+#include <QCoreApplication>
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QAbstractItemView>
 #include <QDoubleSpinBox>
-#include <QFontDatabase>
+#include <QGuiApplication>
 #include <QHeaderView>
+#include <QKeySequence>
 #include <QLineEdit>
 #include <QList>
 #include <QMessageBox>
-#include <QPlainTextEdit>
 #include <QPushButton>
-#include <QSettings>
 #include <QSpinBox>
 #include <QTableWidget>
 #include <QTableWidgetItem>
 #include <QVBoxLayout>
 #include <QWidget>
+#include <QWriteLocker>
 
 #include "dialog.h"
 
@@ -116,6 +119,7 @@ TabStruc::TabStruc(Search::AbstractDialog* parent, XtalOpt* p)
 
   // Updating reference energy values
   connect(ui.edit_ref_enes, &QLineEdit::returnPressed, this, &TabStruc::updateReferenceEnergies);
+  connect(ui.edit_ele_fracs, &QLineEdit::returnPressed, this, &TabStruc::updateElementalFractions);
 
   // Unit cell
   connect(ui.spin_a_min,     &QAbstractSpinBox::editingFinished, this, &TabStruc::updateDimensions);
@@ -227,12 +231,17 @@ void TabStruc::updateGUI()
 
   ui.edit_composition->setText(xtalopt->getInputFormulasString());
   ui.edit_ele_vols->setText(xtalopt->getInputEleVolmString());
+  ui.edit_ele_fracs->setText(xtalopt->getInputEleFracString());
   ui.edit_ref_enes->setText(xtalopt->getInputEneRefsString());
   refreshMoleculeUnitTable();
   updateCompositionTable();
   updateCustomIADTableEnabled();
+  updateInitOptions();
 
   ui.cb_vcsearch->setChecked(xtalopt->getVcSearch());
+  // The element fraction limits only apply to a variable-composition search.
+  ui.label_eleFracs->setEnabled(xtalopt->getVcSearch());
+  ui.edit_ele_fracs->setEnabled(xtalopt->getVcSearch());
   ui.sb_max_atoms->setValue(xtalopt->getMaxAtoms());
   ui.sb_min_atoms->setValue(xtalopt->getMinAtoms());
 
@@ -274,7 +283,6 @@ void TabStruc::lockGUI()
   ui.table_moleculeUnit->setEditTriggers(QAbstractItemView::NoEditTriggers);
   updateMoleculeUnitTableEnabled();
   ui.cb_allowRandSpg->setDisabled(true);
-  ui.push_spgOptions->setDisabled(true);
   ui.edit_ref_enes->setDisabled(true);
   m_customIADTableLocked = true;
   updateCustomIADTableEnabled();
@@ -304,6 +312,7 @@ void TabStruc::lockGUI()
     ui.spin_minVolumeScale->setDisabled(true);
     ui.spin_maxVolumeScale->setDisabled(true);
     ui.edit_ele_vols->setDisabled(true);
+    ui.edit_ele_fracs->setDisabled(true);
   }
 }
 
@@ -350,6 +359,8 @@ void TabStruc::getComposition()
       xtalopt->setInputEneRefsString("");
       ui.edit_ele_vols->clear();
       xtalopt->setInputEleVolmString("");
+      ui.edit_ele_fracs->clear();
+      xtalopt->setInputEleFracString("");
       ui.table_moleculeUnit->setRowCount(0);
       xtalopt->clearMoleculeUnits();
       xtalopt->setInputForcedSpgsString("");
@@ -376,6 +387,8 @@ void TabStruc::getComposition()
       xtalopt->setInputEneRefsString("");
       ui.edit_ele_vols->clear();
       xtalopt->setInputEleVolmString("");
+      ui.edit_ele_fracs->clear();
+      xtalopt->setInputEleFracString("");
 
       const bool resetForcedSpgs = (init_formula_input != input_text &&
          !xtalopt->getInputForcedSpgsString().isEmpty());
@@ -498,6 +511,64 @@ void TabStruc::updateReferenceEnergies()
     errorPromptWindow(err);
 }
 
+void TabStruc::updateElementalFractions()
+{
+  XtalOpt* xtalopt = qobject_cast<XtalOpt*>(m_search);
+
+  // The element fraction limits can be changed during a run, so we don't set a guard here.
+
+  // Show errors only after changing the settings.
+  QString err;
+  bool settingsChanged = false;
+  {
+    // Change the settings.
+    QWriteLocker runtimeLocker(m_search->runtimeSettingsLock());
+
+    // Store the current settings: an invalid edit is restored to it.
+    const Settings::ScalarSnapshot before = Settings::captureScalarSettings(*xtalopt);
+
+    // This can work only if composition is already set
+    if (xtalopt->compList().isEmpty()) {
+      err = tr("Set the composition first!");
+      ui.edit_ele_fracs->clear();
+    } else {
+      // The existing value for elemental fractions string
+      QString init_frac_input = xtalopt->getInputEleFracString();
+      // The user input for elemental fractions
+      QString input_text = ui.edit_ele_fracs->text();
+
+      xtalopt->setInputEleFracString(input_text);
+      if (!xtalopt->processInputElementalFractions(input_text)) {
+        // No valid input! Just restore the previous values.
+        xtalopt->setInputEleFracString(init_frac_input);
+        err = tr("Invalid entries for elemental fractions!");
+      }
+
+      // Limits that no cell size can meet are restored to the previous value.
+      Settings::validateSettings(*xtalopt, Settings::InvalidSettingAction::KeepPrevious, &before);
+      xtalopt->rebuildDerivedSettings();
+
+      // Show whatever value we ended up keeping.
+      ui.edit_ele_fracs->setText(xtalopt->getInputEleFracString());
+      if (err.isEmpty() && xtalopt->getInputEleFracString() != input_text)
+        err = tr("Elemental fractions cannot be met by any allowed cell size!");
+    }
+
+    for (const auto& keyword : Settings::runtimeKeywords()) {
+      if (Settings::scalarSettingValue(*xtalopt, keyword) != before.value(keyword)) {
+        settingsChanged = true;
+        break;
+      }
+    }
+  }
+
+  if (settingsChanged && m_search->isSessionInProgress())
+    xtalopt->requestStateFileSave();
+
+  if (!err.isEmpty())
+    errorPromptWindow(err);
+}
+
 void TabStruc::updateVolumes()
 {
   XtalOpt* xtalopt = qobject_cast<XtalOpt*>(m_search);
@@ -580,6 +651,8 @@ void TabStruc::updateSearchType()
   QWriteLocker runtimeLocker(m_search->runtimeSettingsLock());
 
   xtalopt->setVcSearch(ui.cb_vcsearch->isChecked());
+  ui.label_eleFracs->setEnabled(ui.cb_vcsearch->isChecked());
+  ui.edit_ele_fracs->setEnabled(ui.cb_vcsearch->isChecked());
 }
 
 void TabStruc::updateCompositionTable()
@@ -873,7 +946,7 @@ void TabStruc::updateInitOptions()
   updateMoleculeUnitTableEnabled();
 
   ui.cb_allowRandSpg->setEnabled(!m_moleculeUnitTableLocked);
-  ui.push_spgOptions->setEnabled(!m_moleculeUnitTableLocked);
+  ui.push_spgOptions->setEnabled(true);
 
   updateDimensions();
 }
@@ -1045,37 +1118,74 @@ void TabStruc::removeAll()
 void TabStruc::showMoleculeUnitHelp()
 {
   if (!m_moleculeUnitHelpDialog) {
-    m_moleculeUnitHelpDialog = new QWidget(m_dialog, Qt::Tool);
+    m_moleculeUnitHelpDialog = new QDialog(m_dialog, Qt::Tool);
     m_moleculeUnitHelpDialog->setAttribute(Qt::WA_DeleteOnClose, true);
     m_moleculeUnitHelpDialog->setAttribute(Qt::WA_QuitOnClose, false);
     m_moleculeUnitHelpDialog->setWindowTitle("Molecule Unit Templates");
 
-    QPlainTextEdit* text = new QPlainTextEdit(m_moleculeUnitHelpDialog);
-    text->setReadOnly(true);
-    text->setLineWrapMode(QPlainTextEdit::NoWrap);
-    text->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
+    const std::vector<Atoms::MoleculeTemplateInfo> templates = Atoms::moleculeTemplatesCatalog();
+    QTableWidget* table = new QTableWidget(static_cast<int>(templates.size()), 5, m_moleculeUnitHelpDialog);
+    table->setHorizontalHeaderLabels(QStringList() << tr("Formula") << tr("Template")
+                                                   << tr("Shells") << tr("PG")
+                                                   << tr("Description"));
+    for (int i = 0; i < static_cast<int>(templates.size()); ++i) {
+      table->setItem(i, 0, new QTableWidgetItem(templates[i].formulaPattern));
+      table->setItem(i, 1, new QTableWidgetItem(templates[i].name));
+      table->setItem(i, 2, new QTableWidgetItem(templates[i].speciesPattern));
+      table->setItem(i, 3, new QTableWidgetItem(templates[i].pointGroup));
+      table->setItem(i, 4, new QTableWidgetItem(templates[i].description));
+    }
+    table->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    // One cell at a time: the highlighted cell is what Copy takes.
+    table->setSelectionBehavior(QAbstractItemView::SelectItems);
+    table->setSelectionMode(QAbstractItemView::SingleSelection);
+    table->verticalHeader()->setVisible(false);
+    table->horizontalHeader()->setHighlightSections(false);
+    table->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
+    table->horizontalHeader()->setStretchLastSection(true);
+    table->verticalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
+    table->setSizeAdjustPolicy(QAbstractScrollArea::AdjustToContents);
+
+    // Enable right-click (or Ctrl+C) to copy the selected cell's text.
+    QAction* copyAction = new QAction(tr("&Copy"), table);
+    copyAction->setShortcut(QKeySequence::Copy);
+    copyAction->setShortcutContext(Qt::WidgetShortcut);
+    table->addAction(copyAction);
+    table->setContextMenuPolicy(Qt::ActionsContextMenu);
+    connect(copyAction, &QAction::triggered, this, &TabStruc::copyMoleculeUnitHelpCell);
 
     QDialogButtonBox* buttons = new QDialogButtonBox(QDialogButtonBox::Close,
                            m_moleculeUnitHelpDialog);
     connect(buttons, &QDialogButtonBox::rejected, m_moleculeUnitHelpDialog.data(), &QWidget::close);
+    // Start with the focus on Close, so no table cell is marked until the
+    //   user clicks one or tabs into the table.
+    buttons->button(QDialogButtonBox::Close)->setFocus();
 
     QVBoxLayout* layout = new QVBoxLayout(m_moleculeUnitHelpDialog);
-    layout->addWidget(text);
+    layout->addWidget(table);
     layout->addWidget(buttons);
 
     connect(m_moleculeUnitHelpDialog.data(), &QObject::destroyed, this, [this]() {
       m_moleculeUnitHelpDialog = nullptr;
     });
-    m_moleculeUnitHelpDialog->resize(900, 600);
+    // Work out the column widths now (Qt otherwise does it only when shown),
+    //   so the window opens at the full content width.
+    table->resizeColumnsToContents();
+    // Open at the size the table needs.
+    m_moleculeUnitHelpDialog->adjustSize();
   }
-
-  QPlainTextEdit* text = m_moleculeUnitHelpDialog->findChild<QPlainTextEdit*>();
-  if (text)
-    text->setPlainText(Atoms::moleculeTemplateCatalogText());
 
   m_moleculeUnitHelpDialog->show();
   m_moleculeUnitHelpDialog->raise();
   m_moleculeUnitHelpDialog->activateWindow();
+}
+
+void TabStruc::copyMoleculeUnitHelpCell()
+{
+  QTableWidget* table = m_moleculeUnitHelpDialog
+                        ? m_moleculeUnitHelpDialog->findChild<QTableWidget*>() : nullptr;
+  if (table && table->currentItem())
+    QGuiApplication::clipboard()->setText(table->currentItem()->text());
 }
 
 void TabStruc::openSpgOptions()

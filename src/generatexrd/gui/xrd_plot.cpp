@@ -14,8 +14,9 @@
 
 #include <generatexrd/gui/xrd_plot.h>
 
-#include <QApplication>
-#include <QMouseEvent>
+#include <QColor>
+#include <QEvent>
+#include <QWidget>
 
 #include <qwt_plot_canvas.h>
 #include <qwt_scale_engine.h>
@@ -29,8 +30,6 @@ XrdPlot::XrdPlot(QWidget* parent, const QColor& backgroundColor)
   : QwtPlot(parent), m_curveList(std::vector<std::unique_ptr<QwtPlotCurve>>()),
     m_magnifier(canvas()), m_panner(canvas())
 {
-  resize(600, 600);
-
   canvas()->installEventFilter(this);
 
   canvas()->setFocusPolicy(Qt::StrongFocus);

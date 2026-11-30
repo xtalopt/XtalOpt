@@ -1,5 +1,5 @@
 /**********************************************************************
-  XtalOptGenetic - Tools necessary for genetic structure optimization
+  XtalOptGenetic - Genetic operations for evolving parent structures
 
   Copyright (C) 2009-2011 by David C. Lonie
   Copyright (C) 2026 Samad Hajinazar
@@ -29,6 +29,7 @@ public:
   static Xtal* crossover(Xtal* xtal1, Xtal* xtal2, const QList<CellComp>& compa,
                          const EleScaledRadii& elrad, uint numCuts, double minContribution,
                          double& percent1, double& percent2, int minatoms, int maxatoms,
+                         const EleFraction& fracs,
                          bool isVcSearch, bool verbose, bool useScaledIAD = true,
                          bool useCustomIAD = false,
                          const PairCustomDistances* customIADs = nullptr);
@@ -47,7 +48,8 @@ public:
                           const PairCustomDistances* customIADs = nullptr);
 
   static Xtal* permucomp(Xtal* xtal, const CellComp& comp, const EleScaledRadii& elrad, int minatoms,
-                         int maxatoms, bool verbose, bool useScaledIAD = true,
+                         int maxatoms, const EleFraction& fracs,
+                         bool verbose, bool useScaledIAD = true,
                          bool useCustomIAD = false,
                          const PairCustomDistances* customIADs = nullptr);
 };

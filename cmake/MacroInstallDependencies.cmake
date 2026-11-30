@@ -39,7 +39,10 @@ function(gp_resolved_file_type_override filename type)
      filename MATCHES "(.*)libdouble-conversion(.*)" OR
      filename MATCHES "(.*)libharfbuzz(.*)" OR
      filename MATCHES "(.*)libfreetype(.*)" OR
-     filename MATCHES "(.*)libgraphite2(.*)")
+     filename MATCHES "(.*)libgraphite2(.*)" OR
+     # Newer Qt6 (e.g. 6.8) dependencies.
+     filename MATCHES "(.*)libmd4c(.*)" OR
+     filename MATCHES "(.*)libb2(.*)")
     set(type "other" PARENT_SCOPE)
   endif()
 endfunction()

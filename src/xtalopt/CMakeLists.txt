@@ -119,6 +119,11 @@ if(UNIX AND ENABLE_RPATH)
     set(_xtalopt_install_rpath "@loader_path/../lib")
   else()
     set(_xtalopt_install_rpath "$ORIGIN/../lib")
+    # In a non-APPLE Unix package, record the path as RPATH (not RUNPATH): only RPATH
+    #   is also used to find the dependencies of the bundled libraries.
+    if(BUILD_INDEPENDENT_PACKAGE)
+      set_property(TARGET xtalopt APPEND_STRING PROPERTY LINK_FLAGS " -Wl,--disable-new-dtags")
+    endif()
   endif()
   set_target_properties(xtalopt PROPERTIES
     INSTALL_RPATH "${_xtalopt_install_rpath}"
@@ -289,7 +294,7 @@ if(APPLE AND BUILD_XTALOPT_GUI)
 
   get_target_property(_qtcore_loc Qt${QT_VERSION_MAJOR}::Core IMPORTED_LOCATION_RELEASE)
   if(NOT _qtcore_loc)
-    get_target_property(_qtcore_loc Qt${QT_VERSION_MAJOR}::Core IMPORTED_LOCATION)
+    get_target_property(_qtcore_loc Qt${QT_VERSION_MAJOR}::Core LOCATION)
   endif()
   string(REGEX REPLACE "/Qt[A-Za-z0-9]+\\.framework/.*" "" _qt_lib_dir "${_qtcore_loc}")
 

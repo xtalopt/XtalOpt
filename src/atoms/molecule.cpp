@@ -26,8 +26,8 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
-#include <cmath>
 #include <map>
+#include <QChar>
 #include <QStringList>
 #include <sstream>
 #include <string>
@@ -1123,7 +1123,7 @@ QString moleculeTemplateCatalogText()
   QString text;
   QTextStream out(&text);
   int templateWidth = QString("Template").size();
-  int speciesWidth = QString("Species").size();
+  int speciesWidth = QString("Shells").size();
   int formulaWidth = QString("Formula").size();
   for (size_t i = 0; i < templates.size(); ++i)
     templateWidth = std::max<int>(templateWidth, templates[i].name.size());
@@ -1136,7 +1136,7 @@ QString moleculeTemplateCatalogText()
   out << QString("%1 %2  %3  %4  %5\n")
          .arg("Formula", -formulaWidth)
          .arg("Template", -templateWidth)
-         .arg("Species", -speciesWidth)
+         .arg("Shells", -speciesWidth)
          .arg("PG", -3)
          .arg("Description");
   out << QString(templateWidth + 3 + speciesWidth + formulaWidth + 18, QChar('-')) << "\n";

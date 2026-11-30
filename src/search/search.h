@@ -42,6 +42,13 @@ class QueueManager;
 class QueueInterface;
 class SSHManager;
 
+// One row of the template keyword help: the keyword and what it is replaced with.
+struct KeywordHelpRow
+{
+  QString keyword;
+  QString description;
+};
+
 /**
  * @class SearchBase search.h <search/search.h>
  *
@@ -270,19 +277,16 @@ public:
    * @return Interpreted template with structure information
    * included
    * @sa getTemplateKeywordHelp
-   * @sa getTemplateKeywordHelp_base
    * @sa interpretTemplate_base
    */
   virtual QString interpretTemplate(const QString& templateString,
                                     Structure* structure);
 
-  /**
-   * @return A QString defining all known keywords.
-   */
-  virtual QString getTemplateKeywordHelp()
-  {
-    return getTemplateKeywordHelp_base();
-  };
+  /** @return The template keyword help as text (for the terminal). */
+  QString getTemplateKeywordHelp() const;
+
+  /** @return The documented template keywords, in the order they were registered. */
+  QList<KeywordHelpRow> getTemplateKeywordHelpRows() const;
 
   //
   // Search objects.
@@ -556,10 +560,10 @@ public:
   // QueueManager settings
   //
 
-  bool isVerbose() const            { return m_verbose; }
-  void setVerbose(bool v)           { m_verbose = v; }
-  bool isDebugOutput() const        { return m_debugOutput; }
-  void setDebugOutput(bool v)       { m_debugOutput = v; Common::setDebugOutputEnabled(v); }
+  bool isVerbose() const            { return m_verbose.load(); }
+  void setVerbose(bool v)           { m_verbose.store(v); }
+  bool isDebugOutput() const        { return m_debugOutput.load(); }
+  void setDebugOutput(bool v)       { m_debugOutput.store(v); Common::setDebugOutputEnabled(v); }
 
   bool isLimitRunningJobs() const   { return m_limitRunningJobs; }
   void setLimitRunningJobs(bool v)  { m_limitRunningJobs = v; }
@@ -1233,7 +1237,7 @@ protected:
    * @param handler Callable that receives the current Structure and returns the
    *                substitution string.  May include a trailing newline; the
    *                caller strips it.
-   * @param help    One-line description shown in getTemplateKeywordHelp_base().
+   * @param help    One-line description shown in the template keyword help.
    *                Pass an empty string to omit this keyword from the help text.
    */
   void registerKeyword(const QString& key, std::function<QString(Structure*)> handler,
@@ -1241,9 +1245,6 @@ protected:
 
   /// Hidden call to interpretKeyword
   void interpretKeyword_base(QString& keyword, Structure* structure);
-
-  // Hidden call to getTemplateKeywordHelp
-  QString getTemplateKeywordHelp_base();
 
   /**
    * Runs one background job at a time.
@@ -1327,8 +1328,8 @@ private:
 
   QString m_user1, m_user2, m_user3, m_user4;
 
-  bool m_verbose;
-  bool m_debugOutput;
+  std::atomic<bool> m_verbose;
+  std::atomic<bool> m_debugOutput;
   bool m_limitRunningJobs;
   uint m_runningJobLimit;
   uint m_contStructs;

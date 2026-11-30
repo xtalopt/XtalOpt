@@ -16,16 +16,11 @@
 #include <xtalopt/structures/xtal.h>
 
 #include <common/output.h>
-#include <common/compatibility/qt_compat.h>
 #include <common/numericutils.h>
 #include <common/random.h>
 #include <common/settings.h>
 
-#include <QFile>
-#include <QStringList>
-
 #include <algorithm>
-#include <cfloat> // For DBL_MAX
 #include <limits>
 #include <sstream>
 

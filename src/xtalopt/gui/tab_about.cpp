@@ -17,11 +17,8 @@
 #include <xtalopt/gui/dialog.h>
 #include <xtalopt/xtalopt.h>
 
-#include <QDateTime>
 #include <QLabel>
-#include <QGraphicsOpacityEffect>
 #include <QPixmap>
-#include <QPainter>
 
 using namespace std;
 
@@ -46,9 +43,9 @@ TabAbout::TabAbout(Search::AbstractDialog* parent, XtalOpt* p)
 
   // Insert the title
   QString labelText;
-  labelText.append("<p><b><font size=\"3\">");
+  labelText.append("<p><b>");
   labelText.append(QString("XtalOpt  (version %1)").arg(XTALOPT_VER));
-  labelText.append("</font></b></p>");
+  labelText.append("</b></p>");
   labelText.append("<p><i>A multi-objective evolutionary algorithm for variable-composition ground state search.</i></p>");
   labelText.append(QString("<p>Built with: Qt-%1, Qwt-%2").arg(QT_VER).arg(QWT_VER));
   labelText.append(QString(", SSH-%1").arg(SSH_VER));

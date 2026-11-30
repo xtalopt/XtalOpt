@@ -17,7 +17,6 @@
 /// @cond
 
 #include <search/queueinterfaces/sge.h>
-#include <common/fileutils.h>
 #include <common/output.h>
 
 #include <search/optimizer.h>
@@ -25,6 +24,8 @@
 
 #include <common/compatibility/qt_compat.h>
 #include <QRegularExpression>
+#include <QRegularExpressionMatch>
+#include <QRegularExpressionMatchIterator>
 
 namespace Search {
 

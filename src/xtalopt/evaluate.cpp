@@ -18,15 +18,15 @@
 #include <xtalopt/structures/xtal.h>
 
 #include <common/chull.h>
-#include <common/compatibility/qt_compat.h>
 #include <common/constants.h>
-#include <common/fileutils.h>
 #include <common/output.h>
 #include <common/stringutils.h>
 #include <common/timing.h>
 #include <search/queuemanager.h>
 
 #include <QList>
+#include <QReadLocker>
+#include <QWriteLocker>
 
 #include <cmath>
 #include <limits>

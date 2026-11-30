@@ -24,6 +24,7 @@
 #include <QString>
 
 #include <algorithm>
+#include <cmath>
 #include <map>
 
 namespace XtalOpt {
@@ -171,6 +172,85 @@ public:
     {if (m_data.contains(a)) return m_data.value(a).first; return 0.0;}
   double getMaxVolume(uint a) const
     {if (m_data.contains(a)) return m_data.value(a).second; return 0.0;}
+private:
+  QMap<uint, QPair<double, double> > m_data;
+};
+
+
+// Elemental fraction object: in a variable-composition search the user can limit
+//   the share of the atoms that an element may have in a cell. Only the elements
+//   the user listed have an entry here; an element with no entry is unrestricted,
+//   and the "get" functions below returns 0.0 and 1.0 for that element type.
+// Limits are shares and not atom counts, so work for a cell and its supercell.
+class EleFraction
+{
+public:
+  void clearElementFractions() {m_data.clear();}
+  // Set an element's entry with atomic number and minimum/maximum fractions
+  void setElementFractionRange(const uint& atomcn, const double& min, const double& max)
+    {m_data[atomcn] = qMakePair(min, max);}
+  // Access the list of elements stored in the object
+  QList<uint> getFractionAtomicNumbers() const
+    {return m_data.keys();}
+  // Access the min/max fractions for an atomic number (an element with no
+  //   entry is unrestricted, so it gets the widest possible range)
+  double getMinFraction(uint a) const
+    {if (m_data.contains(a)) return m_data.value(a).first; return 0.0;}
+  double getMaxFraction(uint a) const
+    {if (m_data.contains(a)) return m_data.value(a).second; return 1.0;}
+  // Turn the fraction limits into atom count limits for a cell of "total" atoms.
+  // The output lists follow the order of the input atomic numbers. Return false
+  //   (with empty lists) if no composition of that size can meet the limits.
+  bool getCountRanges(const QList<uint>& atomicNums, int total,
+                      QList<uint>& minCounts, QList<uint>& maxCounts) const
+  {
+    minCounts.clear();
+    maxCounts.clear();
+
+    // We need at least one atom per element.
+    if (atomicNums.isEmpty() || total < atomicNums.size())
+      return false;
+
+    int sumMin = 0;
+    int sumMax = 0;
+    for (int i = 0; i < atomicNums.size(); i++) {
+      // The tolerance keeps an exact limit (e.g., 0.5 of 4 atoms) from rounding up.
+      int lo = static_cast<int>(std::ceil(getMinFraction(atomicNums[i]) * total - ZERO06));
+      int hi = static_cast<int>(std::floor(getMaxFraction(atomicNums[i]) * total + ZERO06));
+      // Generated cells always keep every element.
+      if (lo < 1) lo = 1;
+      if (hi > total) hi = total;
+      if (lo > hi) {
+        minCounts.clear();
+        maxCounts.clear();
+        return false;
+      }
+      minCounts.append(static_cast<uint>(lo));
+      maxCounts.append(static_cast<uint>(hi));
+      sumMin += lo;
+      sumMax += hi;
+    }
+
+    // The per-element limits must be able to add up to the requested total.
+    if (sumMin > total || sumMax < total) {
+      minCounts.clear();
+      maxCounts.clear();
+      return false;
+    }
+
+    return true;
+  }
+  // Check if at least one cell size from minTotal to maxTotal can meet the limits.
+  bool canBeMet(const QList<uint>& atomicNums, int minTotal, int maxTotal) const
+  {
+    QList<uint> minCounts;
+    QList<uint> maxCounts;
+    for (int total = minTotal; total <= maxTotal; total++) {
+      if (getCountRanges(atomicNums, total, minCounts, maxCounts))
+        return true;
+    }
+    return false;
+  }
 private:
   QMap<uint, QPair<double, double> > m_data;
 };

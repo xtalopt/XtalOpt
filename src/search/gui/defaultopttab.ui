@@ -10,11 +10,6 @@
     <height>500</height>
    </rect>
   </property>
-  <property name="font">
-   <font>
-    <pointsize>11</pointsize>
-   </font>
-  </property>
   <property name="windowTitle">
    <string>Form</string>
   </property>
@@ -35,11 +30,6 @@
      </property>
      <item>
       <widget class="QLabel" name="label_locpath">
-       <property name="font">
-        <font>
-         <pointsize>11</pointsize>
-        </font>
-       </property>
        <property name="text">
         <string>Local work directory</string>
        </property>
@@ -58,17 +48,6 @@
          <horstretch>7</horstretch>
          <verstretch>0</verstretch>
         </sizepolicy>
-       </property>
-       <property name="minimumSize">
-        <size>
-         <width>0</width>
-         <height>25</height>
-        </size>
-       </property>
-       <property name="font">
-        <font>
-         <pointsize>11</pointsize>
-        </font>
        </property>
        <property name="toolTip">
         <string>Absolute local path where XtalOpt stores all run files.</string>
@@ -96,11 +75,6 @@
      </item>
      <item>
       <widget class="QCheckBox" name="cb_logErrorDirs">
-       <property name="font">
-        <font>
-         <pointsize>11</pointsize>
-        </font>
-       </property>
        <property name="toolTip">
         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Leaves a copy of a directory in which an error occurred in &amp;lt;local_path&amp;gt;/errorDirs.&lt;/p&gt;&lt;p&gt;This can help when figuring out why a structure fails when submitted.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
        </property>
@@ -133,17 +107,6 @@
          <verstretch>0</verstretch>
         </sizepolicy>
        </property>
-       <property name="minimumSize">
-        <size>
-         <width>0</width>
-         <height>25</height>
-        </size>
-       </property>
-       <property name="font">
-        <font>
-         <pointsize>11</pointsize>
-        </font>
-       </property>
        <property name="toolTip">
         <string>Short description of optimization (used as %description% template keyword in input templates).</string>
        </property>
@@ -170,11 +133,6 @@
        <verstretch>0</verstretch>
       </sizepolicy>
      </property>
-     <property name="font">
-      <font>
-       <pointsize>11</pointsize>
-      </font>
-     </property>
      <property name="text">
       <string>Queue</string>
      </property>
@@ -188,17 +146,6 @@
    </item>
    <item row="0" column="1" colspan="3">
     <widget class="QComboBox" name="combo_queueInterfaces">
-     <property name="minimumSize">
-      <size>
-       <width>0</width>
-       <height>25</height>
-      </size>
-     </property>
-     <property name="font">
-      <font>
-       <pointsize>11</pointsize>
-      </font>
-     </property>
      <property name="focusPolicy">
       <enum>Qt::StrongFocus</enum>
      </property>
@@ -211,11 +158,6 @@
        <horstretch>0</horstretch>
        <verstretch>0</verstretch>
       </sizepolicy>
-     </property>
-     <property name="font">
-      <font>
-       <pointsize>11</pointsize>
-      </font>
      </property>
      <property name="focusPolicy">
       <enum>Qt::StrongFocus</enum>
@@ -233,20 +175,10 @@
        <verstretch>0</verstretch>
       </sizepolicy>
      </property>
-     <property name="font">
-      <font>
-       <pointsize>11</pointsize>
-      </font>
-     </property>
     </widget>
    </item>
    <item row="1" column="0">
     <widget class="QLabel" name="label_5">
-     <property name="font">
-      <font>
-       <pointsize>11</pointsize>
-      </font>
-     </property>
      <property name="text">
       <string>Optimizer</string>
      </property>
@@ -260,17 +192,6 @@
    </item>
    <item row="1" column="1" colspan="3">
     <widget class="QComboBox" name="combo_optimizers">
-     <property name="minimumSize">
-      <size>
-       <width>0</width>
-       <height>25</height>
-      </size>
-     </property>
-     <property name="font">
-      <font>
-       <pointsize>11</pointsize>
-      </font>
-     </property>
      <property name="focusPolicy">
       <enum>Qt::StrongFocus</enum>
      </property>
@@ -278,11 +199,6 @@
    </item>
    <item row="1" column="4">
     <widget class="QPushButton" name="push_optimizerConfig">
-     <property name="font">
-      <font>
-       <pointsize>11</pointsize>
-      </font>
-     </property>
      <property name="focusPolicy">
       <enum>Qt::StrongFocus</enum>
      </property>
@@ -293,11 +209,6 @@
    </item>
    <item row="2" column="0">
     <widget class="QLabel" name="label_templates">
-     <property name="font">
-      <font>
-       <pointsize>11</pointsize>
-      </font>
-     </property>
      <property name="text">
       <string>Template</string>
      </property>
@@ -311,17 +222,6 @@
    </item>
    <item row="2" column="1" colspan="3">
     <widget class="QComboBox" name="combo_templates">
-     <property name="minimumSize">
-      <size>
-       <width>0</width>
-       <height>25</height>
-      </size>
-     </property>
-     <property name="font">
-      <font>
-       <pointsize>11</pointsize>
-      </font>
-     </property>
      <property name="focusPolicy">
       <enum>Qt::StrongFocus</enum>
      </property>
@@ -329,20 +229,10 @@
    </item>
    <item row="3" column="0" colspan="5">
     <widget class="QListWidget" name="list_optStep">
-     <property name="font">
-      <font>
-       <pointsize>11</pointsize>
-      </font>
-     </property>
     </widget>
    </item>
    <item row="4" column="0" colspan="2">
     <widget class="QPushButton" name="push_add">
-     <property name="font">
-      <font>
-       <pointsize>11</pointsize>
-      </font>
-     </property>
      <property name="focusPolicy">
       <enum>Qt::StrongFocus</enum>
      </property>
@@ -353,11 +243,6 @@
    </item>
    <item row="4" column="2" colspan="2">
     <widget class="QPushButton" name="push_remove">
-     <property name="font">
-      <font>
-       <pointsize>11</pointsize>
-      </font>
-     </property>
      <property name="focusPolicy">
       <enum>Qt::StrongFocus</enum>
      </property>
@@ -368,11 +253,6 @@
    </item>
    <item row="4" column="4">
     <widget class="QPushButton" name="push_help">
-     <property name="font">
-      <font>
-       <pointsize>11</pointsize>
-      </font>
-     </property>
      <property name="focusPolicy">
       <enum>Qt::StrongFocus</enum>
      </property>
@@ -383,11 +263,6 @@
    </item>
    <item row="5" column="0" colspan="3">
     <widget class="QPushButton" name="push_loadScheme">
-     <property name="font">
-      <font>
-       <pointsize>11</pointsize>
-      </font>
-     </property>
      <property name="focusPolicy">
       <enum>Qt::StrongFocus</enum>
      </property>
@@ -398,11 +273,6 @@
    </item>
    <item row="5" column="3" colspan="2">
     <widget class="QPushButton" name="push_saveScheme">
-     <property name="font">
-      <font>
-       <pointsize>11</pointsize>
-      </font>
-     </property>
      <property name="focusPolicy">
       <enum>Qt::StrongFocus</enum>
      </property>
@@ -446,11 +316,6 @@
    </item>
    <item row="9" column="0">
     <widget class="QLabel" name="label">
-     <property name="font">
-      <font>
-       <pointsize>11</pointsize>
-      </font>
-     </property>
      <property name="text">
       <string>user1</string>
      </property>
@@ -461,11 +326,6 @@
    </item>
    <item row="10" column="0">
     <widget class="QLabel" name="label_2">
-     <property name="font">
-      <font>
-       <pointsize>11</pointsize>
-      </font>
-     </property>
      <property name="text">
       <string>user2</string>
      </property>
@@ -476,11 +336,6 @@
    </item>
    <item row="11" column="0">
     <widget class="QLabel" name="label_3">
-     <property name="font">
-      <font>
-       <pointsize>11</pointsize>
-      </font>
-     </property>
      <property name="text">
       <string>user3</string>
      </property>
@@ -491,11 +346,6 @@
    </item>
    <item row="12" column="0">
     <widget class="QLabel" name="label_4">
-     <property name="font">
-      <font>
-       <pointsize>11</pointsize>
-      </font>
-     </property>
      <property name="text">
       <string>user4</string>
      </property>
@@ -506,62 +356,18 @@
    </item>
    <item row="9" column="1" colspan="4">
     <widget class="QLineEdit" name="edit_user1">
-     <property name="minimumSize">
-      <size>
-       <width>0</width>
-       <height>25</height>
-      </size>
-     </property>
-     <property name="font">
-      <font>
-       <pointsize>11</pointsize>
-      </font>
-     </property>
     </widget>
    </item>
    <item row="10" column="1" colspan="4">
     <widget class="QLineEdit" name="edit_user2">
-     <property name="minimumSize">
-      <size>
-       <width>0</width>
-       <height>25</height>
-      </size>
-     </property>
-     <property name="font">
-      <font>
-       <pointsize>11</pointsize>
-      </font>
-     </property>
     </widget>
    </item>
    <item row="11" column="1" colspan="4">
     <widget class="QLineEdit" name="edit_user3">
-     <property name="minimumSize">
-      <size>
-       <width>0</width>
-       <height>25</height>
-      </size>
-     </property>
-     <property name="font">
-      <font>
-       <pointsize>11</pointsize>
-      </font>
-     </property>
     </widget>
    </item>
    <item row="12" column="1" colspan="4">
     <widget class="QLineEdit" name="edit_user4">
-     <property name="minimumSize">
-      <size>
-       <width>0</width>
-       <height>25</height>
-      </size>
-     </property>
-     <property name="font">
-      <font>
-       <pointsize>11</pointsize>
-      </font>
-     </property>
     </widget>
    </item>
    <item row="8" column="0" colspan="5">
@@ -575,11 +381,6 @@
     <layout class="QHBoxLayout" name="horizontalLayout_jobTimeout">
      <item>
       <widget class="QCheckBox" name="cb_cancelJobAfterTime">
-       <property name="font">
-        <font>
-         <pointsize>11</pointsize>
-        </font>
-       </property>
        <property name="toolTip">
         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Automatically cancel a running optimization job after the set time; the next pending job is then submitted.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
        </property>
@@ -606,12 +407,6 @@
      </item>
      <item>
       <widget class="QDoubleSpinBox" name="spin_hoursForCancelJobAfterTime">
-       <property name="minimumSize">
-        <size>
-         <width>0</width>
-         <height>25</height>
-        </size>
-       </property>
        <property name="toolTip">
         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Cancel a running optimization job after this many hours (used only when the box on the left is checked).&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
        </property>

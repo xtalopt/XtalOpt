@@ -23,9 +23,12 @@
 #include <search/queueinterface.h>
 #include <search/gui/abstractdialog.h>
 
+#include <QAbstractItemView>
+#include <QAbstractScrollArea>
 #include <QAction>
 #include <QAbstractSpinBox>
 #include <QCheckBox>
+#include <QClipboard>
 #include <QComboBox>
 #include <QDoubleSpinBox>
 #include <QDialog>
@@ -33,17 +36,19 @@
 #include <QDir>
 #include <QFileDialog>
 #include <QFileInfo>
-#include <QFontDatabase>
+#include <QGuiApplication>
+#include <QHeaderView>
+#include <QKeySequence>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QTableWidget>
+#include <QTableWidgetItem>
 #include <QVBoxLayout>
 #include <QTextEdit>
 #include <QWidget>
-
-#include <map>
 
 namespace Search {
 
@@ -324,36 +329,67 @@ void AbstractOptTab::lockGUI()
 void AbstractOptTab::showHelp()
 {
   if (!m_helpDialog) {
-    m_helpDialog = new QWidget(m_dialog, Qt::Tool);
+    m_helpDialog = new QDialog(m_dialog, Qt::Tool);
     m_helpDialog->setAttribute(Qt::WA_DeleteOnClose, true);
     m_helpDialog->setAttribute(Qt::WA_QuitOnClose, false);
     m_helpDialog->setWindowTitle(tr("Template Keywords"));
 
     QVBoxLayout* layout = new QVBoxLayout(m_helpDialog);
 
-    QPlainTextEdit* textEdit = new QPlainTextEdit(m_helpDialog);
-    textEdit->setReadOnly(true);
-    textEdit->setLineWrapMode(QPlainTextEdit::NoWrap);
-    textEdit->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
-    layout->addWidget(textEdit);
+    const QList<KeywordHelpRow> rows = m_search->getTemplateKeywordHelpRows();
+    QTableWidget* table = new QTableWidget(rows.size(), 2, m_helpDialog);
+    table->setHorizontalHeaderLabels(QStringList() << tr("Keyword") << tr("Description"));
+    for (int i = 0; i < rows.size(); ++i) {
+      table->setItem(i, 0, new QTableWidgetItem(rows.at(i).keyword));
+      table->setItem(i, 1, new QTableWidgetItem(rows.at(i).description));
+    }
+    table->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    // One cell at a time: the highlighted cell is what Copy takes.
+    table->setSelectionBehavior(QAbstractItemView::SelectItems);
+    table->setSelectionMode(QAbstractItemView::SingleSelection);
+    table->verticalHeader()->setVisible(false);
+    table->horizontalHeader()->setHighlightSections(false);
+    table->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
+    table->horizontalHeader()->setStretchLastSection(true);
+    table->verticalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
+    table->setSizeAdjustPolicy(QAbstractScrollArea::AdjustToContents);
+
+    // Enable right-click (or Ctrl+C) to copy the selected cell's text.
+    QAction* copyAction = new QAction(tr("&Copy"), table);
+    copyAction->setShortcut(QKeySequence::Copy);
+    copyAction->setShortcutContext(Qt::WidgetShortcut);
+    table->addAction(copyAction);
+    table->setContextMenuPolicy(Qt::ActionsContextMenu);
+    connect(copyAction, &QAction::triggered, this, &AbstractOptTab::copyHelpCell);
+    layout->addWidget(table);
 
     QDialogButtonBox* buttons = new QDialogButtonBox(QDialogButtonBox::Close, m_helpDialog);
     connect(buttons, &QDialogButtonBox::rejected, m_helpDialog.data(), &QWidget::close);
     layout->addWidget(buttons);
+    // Start with the focus on Close, so no table cell is marked until the
+    //   user clicks one or tabs into the table.
+    buttons->button(QDialogButtonBox::Close)->setFocus();
 
     connect(m_helpDialog.data(), &QObject::destroyed, this, [this]() {
       m_helpDialog = nullptr;
     });
-    m_helpDialog->resize(QSize(700, 600));
+    // Work out the column widths now (Qt otherwise does it only when shown),
+    //   so the window opens at the full content width.
+    table->resizeColumnsToContents();
+    // Open at the size the table needs.
+    m_helpDialog->adjustSize();
   }
-
-  QPlainTextEdit* textEdit = m_helpDialog->findChild<QPlainTextEdit*>();
-  if (textEdit)
-    textEdit->setPlainText(m_search->getTemplateKeywordHelp());
 
   m_helpDialog->show();
   m_helpDialog->raise();
   m_helpDialog->activateWindow();
+}
+
+void AbstractOptTab::copyHelpCell()
+{
+  QTableWidget* table = m_helpDialog ? m_helpDialog->findChild<QTableWidget*>() : nullptr;
+  if (table && table->currentItem())
+    QGuiApplication::clipboard()->setText(table->currentItem()->text());
 }
 
 void AbstractOptTab::updateQueueInterface()
@@ -697,7 +733,7 @@ void AbstractOptTab::browseLocWorkDir()
     startDir = QDir::homePath();
   const QString dir = QFileDialog::getExistingDirectory(
     m_dialog, tr("Select local working directory"), startDir,
-    QFileDialog::ShowDirsOnly | QFileDialog::DontUseNativeDialog);
+    QFileDialog::ShowDirsOnly);
   if (!dir.isEmpty()) {
     ui_edit_locpath->setText(dir);
     m_search->setLocWorkDir(dir);
@@ -708,7 +744,7 @@ void AbstractOptTab::saveScheme()
 {
   QString filename = QFileDialog::getSaveFileName(
     nullptr, tr("Save Optimization Scheme as..."), QDir::homePath(),
-    "*.*", nullptr, QFileDialog::DontUseNativeDialog);
+    "*.*");
 
   // User canceled
   if (filename.isEmpty())
@@ -724,7 +760,7 @@ void AbstractOptTab::loadScheme()
 
   QString filename = QFileDialog::getOpenFileName(
     nullptr, tr("Select Optimization Scheme to load..."), QDir::homePath(),
-    "*.*", 0, QFileDialog::DontUseNativeDialog);
+    "*.*");
 
   // User canceled
   if (filename.isEmpty())

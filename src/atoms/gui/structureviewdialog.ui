@@ -249,7 +249,6 @@
    <class>Atoms::StructureViewWidget</class>
    <extends>QWidget</extends>
    <header location="global">atoms/gui/structureviewdialog.h</header>
-   <container>1</container>
   </customwidget>
  </customwidgets>
  <tabstops>

@@ -15,8 +15,6 @@
 
 #include <search/optimizers/pwscfoptimizer.h>
 
-#include <search/constants.h>
-
 #include <common/constants.h>
 #include <common/fileutils.h>
 #include <common/output.h>

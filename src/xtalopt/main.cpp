@@ -17,12 +17,11 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QIODevice>
 #include <QString>
-#include <QStringList>
 #include <QTextStream>
 
 #include <search/cliinterface.h>
-#include <common/compatibility/platform_defs.h>
 #include <common/output.h>
 #include <common/makeunique.h>
 #include <xtalopt/structuretool.h>
@@ -33,6 +32,7 @@ extern "C" {
 }
 
 #ifdef BUILD_XTALOPT_GUI
+#include <common/gui/qt_compat_gui.h>
 #include <QApplication>
 #include <QMessageBox>
 #include <xtalopt/gui/dialog.h>
@@ -364,11 +364,6 @@ bool resumeCliRun(XtalOpt& xtalopt, const QString& dataDir)
 void initializeGuiDialog(XtalOpt& xtalopt, std::unique_ptr<XtalOptDialog>& dialog)
 {
   dialog = make_unique<XtalOptDialog>(nullptr, Qt::Window, &xtalopt);
-#if GS_WINDOWS
-  dialog->setStyleSheet("QWidget{font-size: 10pt;}");
-#else
-  dialog->setStyleSheet("QWidget{font-size: 12pt;}");
-#endif
 }
 
 bool showGui(XtalOpt& xtalopt, std::unique_ptr<XtalOptDialog>& dialog)
@@ -421,7 +416,20 @@ int runApplication(int argc, char* argv[], const LaunchOptions& options)
   std::unique_ptr<QCoreApplication> app;
 #ifdef BUILD_XTALOPT_GUI
   const bool needsGuiApp = options.mode == LaunchGui || options.mode == LaunchPlot;
+#if defined(Q_OS_UNIX) && !defined(Q_OS_DARWIN)
+  // Without a display (e.g., on a compute cluster) Qt fails to create the GUI
+  //   application with messages about plugins etc. Here we will try to handle
+  //   this gracefully and quit with a meaningful message to the linux/unix user.
+  if (needsGuiApp && qEnvironmentVariableIsEmpty("DISPLAY") &&
+      qEnvironmentVariableIsEmpty("WAYLAND_DISPLAY") &&
+      qEnvironmentVariableIsEmpty("QT_QPA_PLATFORM")) {
+    Common::error("No graphical display is available for XtalOpt GUI; "
+                  "use CLI mode (see --help).");
+    return 1;
+  }
+#endif
   if (needsGuiApp) {
+    QtCompat::setGuiApplicationAttributes();
     app.reset(make_unique<QApplication>(argc, argv).release());
   } else
 #endif

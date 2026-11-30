@@ -18,7 +18,6 @@
 #include <xtalopt/xtalopt.h>
 
 #include <common/constants.h>
-#include <common/compatibility/platform_compat.h>
 #include <common/output.h>
 #include <common/settings.h>
 #include <common/stringutils.h>
@@ -27,11 +26,9 @@
 #include <QFileInfo>
 #include <QHash>
 #include <QSettings>
-#include <QSet>
 
 #include <algorithm>
 #include <functional>
-#include <limits>
 #include <type_traits>
 #include <utility>
 
@@ -154,6 +151,7 @@ const QList<Row>& rows()
     //  Composition limits
     t << scalar("maxAtoms", "20", false, false, &XtalOpt::getMaxAtoms, &XtalOpt::setMaxAtoms);
     t << scalar("minAtoms", "1", false, false, &XtalOpt::getMinAtoms, &XtalOpt::setMinAtoms);
+    t << scalar("elementalFractions", "", false, true, &XtalOpt::getInputEleFracString, &XtalOpt::setInputEleFracString);
     t << scalar("vcSearch", "false", false, false, &XtalOpt::getVcSearch, &XtalOpt::setVcSearch);
     t << scalar("saveHullSnapshots", "false", false, true, &XtalOpt::getSaveHullSnapshots, &XtalOpt::setSaveHullSnapshots);
 
@@ -601,7 +599,7 @@ QString keywordSummaryText()
   text += "XtalOpt input file keywords (xtalopt.in):\n\n";
   text += "  Type: R=required   C=changeable-runtime   M=multi-line\n\n";
   text += QString("  %1 %2 %3\n").arg("keyword", -28).arg("default", -24).arg("type");
-  text += QString("  %1 %2 %3\n").arg(QString(27, '-') + " ", -28).arg(QString(23, '-') + " ", -24).arg("----");
+  text += "  " + QString(28 + 24 + 4, '-') + "\n";
   for (const auto& row : rows()) {
     QString type;
     if (row.required)
@@ -686,6 +684,21 @@ bool validateSettings(XtalOpt& opt, InvalidSettingAction invalidAction, const Sc
                                "the number of element types).",
                                {"maxAtoms"}))
       valid = false;
+  }
+
+  // In a variable-composition search, the fraction limits must be met by at least
+  //   one cell size within the atom count limits (this also catches limits that
+  //   can't be met together).
+  if (opt.getVcSearch() && !opt.eleFractions().getFractionAtomicNumbers().isEmpty() &&
+      !opt.compList().isEmpty()) {
+    const QList<uint> atomicNums = opt.compList().first().getCompositionAtomicNumbers();
+    if (!opt.eleFractions().canBeMet(atomicNums, opt.getMinAtoms(), opt.getMaxAtoms())) {
+      if (!handleInvalidSetting(opt, invalidAction, base,
+                                 "Elemental fraction limits cannot be satisfied by any "
+                                 "cell size within the atom limits.",
+                                 {"elementalFractions"}))
+        valid = false;
+    }
   }
 
   // The two interatomic-distance settings can't be used at the same time.

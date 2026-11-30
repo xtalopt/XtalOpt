@@ -17,7 +17,6 @@
 /// @cond
 
 #include <search/queueinterfaces/lsf.h>
-#include <common/fileutils.h>
 #include <common/output.h>
 
 #include <search/optimizer.h>

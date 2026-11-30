@@ -23,12 +23,16 @@
 
 #include "ui_lsfdialog.h"
 
+#include <QWidget>
+
 namespace Search {
 
 LsfConfigDialog::LsfConfigDialog(QWidget* parent, SearchBase* o, LsfQueueInterface* p)
   : QDialog(parent), m_search(o), m_lsf(p), ui(new Ui::LsfConfigDialog)
 {
   ui->setupUi(this);
+  // Open at the size the contents need.
+  adjustSize();
 }
 
 LsfConfigDialog::~LsfConfigDialog()

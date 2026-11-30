@@ -195,6 +195,11 @@ protected slots:
   virtual void initialize() override;
 
   /**
+   * Copy the selected cell of the template keyword help to the clipboard.
+   */
+  void copyHelpCell();
+
+  /**
    * Refresh the "userX" line edits.
    */
   virtual void updateUserValues();

@@ -3,7 +3,7 @@ project(XtalOpt)
 
 set(XtalOpt_VERSION_MAJOR 15)
 set(XtalOpt_VERSION_MINOR 0)
-set(XtalOpt_VERSION_PATCH 0.rc12)
+set(XtalOpt_VERSION_PATCH 0.rc13)
 
 # Version definitions
 set(XtalOpt_VERSION "${XtalOpt_VERSION_MAJOR}.${XtalOpt_VERSION_MINOR}")
@@ -26,7 +26,8 @@ add_custom_target(check_source_hierarchy
   COMMENT "Checking source hierarchy"
   VERBATIM)
 
-# Require C++11 (Qt6 builds its own targets with a newer standard).
+# Require C++11: the main sources are strictly kept C++11. Qt6 requires C++17, so
+#   with Qt6 the targets that use Qt are raised to C++17 (the others stay C++11).
 include(MacroUseCXX11)
 use_cxx11()
 
@@ -89,37 +90,37 @@ endif()
 
 find_package(Threads REQUIRED)
 
-option( BUILD_TESTS
+option(BUILD_TESTS
  	"Whether to compile the test suite as well as the main code."
- 	OFF )
+ 	OFF)
 
 if(BUILD_TESTS)
   enable_testing()
 
 endif(BUILD_TESTS)
 
-option( BUILD_WITH_LIBSSH
+option(BUILD_WITH_LIBSSH
   "Build the optional libssh method in addition to the always-available system ssh/scp method."
-  OFF )
+  OFF)
 set(ENABLE_LIBSSH ${BUILD_WITH_LIBSSH})
 unset(ENABLE_LIBSSH CACHE)
 
-option( ENABLE_RPATH
-        "Enable rpath support on Linux and Mac. This will automatically be turned on if BUILD_INDEPENDENT_PACKAGE is true"
-        ON )
+option(ENABLE_RPATH
+  "Enable rpath support on Linux and Mac. This will automatically be turned on if BUILD_INDEPENDENT_PACKAGE is true"
+  ON)
 
-option( BUILD_INDEPENDENT_PACKAGE
-        "Builds a self-contained, portable package. Bundles all non-system runtime dependencies into PREFIX/lib and sets RPATH accordingly."
-        OFF )
+option(BUILD_INDEPENDENT_PACKAGE
+  "Build a self-contained portable package. This bundles all non-system runtime dependencies and sets RPATH accordingly."
+  OFF)
 
 if(APPLE)
-  option( XTALOPT_MACOS_SIGN_BUNDLE
-          "Ad-hoc sign the macOS app bundle after fixup_bundle rewrites its binaries during install and packaging."
-          ON )
+  option(XTALOPT_MACOS_SIGN_BUNDLE
+    "Ad-hoc sign the macOS app bundle after fixup_bundle rewrites its binaries during install and packaging."
+    ON)
 else()
-  option( XTALOPT_MACOS_SIGN_BUNDLE
-          "Ad-hoc sign the macOS app bundle after fixup_bundle rewrites its binaries during install and packaging."
-          OFF )
+  option(XTALOPT_MACOS_SIGN_BUNDLE
+    "Ad-hoc sign the macOS app bundle after fixup_bundle rewrites its binaries during install and packaging."
+    OFF)
 endif()
 set(XTALOPT_MACOS_CODESIGN_IDENTITY "-"
     CACHE STRING "macOS code signing identity used for the installed and packaged app bundle. Use '-' for ad-hoc signing.")

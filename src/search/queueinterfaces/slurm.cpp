@@ -22,6 +22,8 @@
 
 #include <common/compatibility/qt_compat.h>
 #include <QRegularExpression>
+#include <QRegularExpressionMatch>
+#include <QRegularExpressionMatchIterator>
 
 namespace Search {
 

@@ -71,6 +71,7 @@ public slots:
   void updateGUI() override;
   void updateAtomCountLimits();
   void updateVolumes();
+  void updateElementalFractions();
   void updateReferenceEnergies();
   void updateSearchType();
   void getComposition();
@@ -84,6 +85,10 @@ public slots:
   void removeAll();
   void openSpgOptions();
   void showMoleculeUnitHelp();
+
+protected slots:
+  // Copy the selected cell of the molecule template help to the clipboard.
+  void copyMoleculeUnitHelpCell();
 
 signals:
 

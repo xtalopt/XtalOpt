@@ -21,14 +21,16 @@
 #include <map>
 #include <vector>
 
+#include <QByteArray>
+#include <QChar>
 #include <QDir>
 #include <QFile>
+#include <QFileDevice>
 #include <QFileInfo>
 #include <QHash>
+#include <QIODevice>
 #include <QRegularExpression>
 #include <QPair>
-#include <QSet>
-#include <QSettings>
 #include <QString>
 #include <QStringList>
 #include <QTextStream>
@@ -302,6 +304,10 @@ void parseSettingLine(const QString& tmpLine, QHash<QString, QString>& options,
     if (!value.isEmpty())
       multiInput[csKey].append(value);
   } else {
+    // For a repeated single-value option the last one is used; but we warn the user!
+    if (options.contains(csKey))
+      Common::warning(QString("%1 Repeated option '%2': the earlier value is replaced")
+                              .arg(sourceDescription).arg(csKey));
     options[csKey] = value.isEmpty() ? Settings::defaultValue(csKey) : value;
   }
 }
@@ -476,35 +482,51 @@ void addInputSummaryReport(XtalOpt& xtalopt, QString* verboseReport)
     return;
 
   QString outstr = "\n\n   -----\n\n";
-  outstr += "   Final list of input compositions:\n";
+  outstr += "   List of input compositions:\n";
   for (int i = 0; i < xtalopt.compList().size(); i++) {
     outstr += QString("%1").arg(xtalopt.compList()[i].getFormula(), 20);
     if ((i + 1) % 3 == 0)
       outstr += "\n";
   }
   outstr += "\n\n";
-  outstr += "   Chemical System: " + xtalopt.getChemicalSystem().join(" ");
-  outstr += "\n\n";
-  outstr += "   Initial atomic min radii: \n";
-  for (const auto& el : xtalopt.eleScaledRadii().getRadiiAtomicNumbers())
-    outstr += QString("      %1 : %2\n")
-                      .arg(el)
-                      .arg(xtalopt.eleScaledRadii().getMinRadius(el));
 
-  outstr += "\n";
+  outstr += "   Chemical System:\n";
+  outstr += "            " + xtalopt.getChemicalSystem().join(" ");
+  outstr += "\n\n";
+
+  outstr += QString("   Reference energies:\n");
   for (int i = 0; i < xtalopt.refEnergies().size(); i++) {
-    outstr += QString("   Reference energy %1 : %2\n")
+    outstr += QString("      %1 : %2\n")
                      .arg(xtalopt.refEnergies()[i].cell.getFormula(), 10)
                      .arg(xtalopt.refEnergies()[i].energy, 12, 'f', 6);
   }
-
   outstr += "\n";
+
+  outstr += "   Initial atomic min radii: \n";
+  for (const auto& atomcn : xtalopt.eleScaledRadii().getRadiiAtomicNumbers())
+    outstr += QString("      %1 : %2\n")
+                      .arg(Atoms::ElementInfo::getAtomicSymbol(atomcn).c_str(), 10)
+                      .arg(xtalopt.eleScaledRadii().getMinRadius(atomcn));
+  outstr += "\n";
+
+  outstr += "   Initial elemental volumes:\n";
   for (const auto& atomcn : xtalopt.eleVolumes().getVolumeAtomicNumbers()) {
-    outstr += QString("   Elemental volume %1 : %2 %3\n")
+    outstr += QString("       %1 : %2 %3\n")
                       .arg(Atoms::ElementInfo::getAtomicSymbol(atomcn).c_str(), 10)
                       .arg(xtalopt.eleVolumes().getMinVolume(atomcn), 12, 'f', 6)
                       .arg(xtalopt.eleVolumes().getMaxVolume(atomcn), 12, 'f', 6);
   }
+  outstr += "\n";
+
+  outstr += "   Initial elemental fractions:\n";
+  for (const auto& atomcn : xtalopt.eleFractions().getFractionAtomicNumbers()) {
+    outstr += QString("        %1 : %2 %3\n")
+                      .arg(Atoms::ElementInfo::getAtomicSymbol(atomcn).c_str(), 8)
+                      .arg(xtalopt.eleFractions().getMinFraction(atomcn), 12, 'f', 6)
+                      .arg(xtalopt.eleFractions().getMaxFraction(atomcn), 12, 'f', 6);
+  }
+  outstr += "\n";
+
   outstr += "   -----\n\n"; // Just for style!
 
   *verboseReport += outstr;
@@ -992,10 +1014,8 @@ bool applyInputSettings(QHash<QString, QString> options, const QHash<QString,
   }
 
   // Process the derived settings from the inputs (eg, compositions and radii).
-  if (!xtalopt.rebuildDerivedSettings()) {
-    Common::error("Input compositions were not read in successfully.");
+  if (!xtalopt.rebuildDerivedSettings())
     return false;
-  }
   addInputSummaryReport(xtalopt, verboseReport);
 
   if (!applyInputRepeatedEntries(multiInput, xtalopt))
@@ -1016,7 +1036,6 @@ bool applyInputSettings(QHash<QString, QString> options, const QHash<QString,
   if (!Settings::validateSettings(xtalopt, Settings::InvalidSettingAction::Reject))
     return false;
 
-  xtalopt.warnVolumeLimitConflicts();
   return true;
 }
 
@@ -1136,6 +1155,14 @@ void applyRuntimeSettings(const QHash<QString, QString>& options,
         !xtalopt.processInputElementalVolumes(xtalopt.getInputEleVolmString())) {
       Common::warning("Runtime file: Ignored invalid elemental volume limits.");
       xtalopt.setInputEleVolmString(before.value("elementalVolumes"));
+    }
+
+    // elementalFractions is parsed text too, and is handled the same way.
+    if (xtalopt.getInputEleFracString() != before.value("elementalFractions") &&
+        !xtalopt.compList().isEmpty() &&
+        !xtalopt.processInputElementalFractions(xtalopt.getInputEleFracString())) {
+      Common::warning("Runtime file: Ignored invalid elemental fraction limits.");
+      xtalopt.setInputEleFracString(before.value("elementalFractions"));
     }
 
     // Validate the settings (KeepPrevious): an edit the makes settings invalid
@@ -1695,6 +1722,97 @@ bool XtalOpt::processInputElementalVolumes(QString s)
   return true;
 }
 
+bool XtalOpt::processInputElementalFractions(QString s)
+{
+  // This function processes the input elemental fraction limits (if any),
+  //   and sets the elemental fraction object.
+  // An entry is a chemical symbol followed by the smallest and largest share
+  //   (in 0-1 range) of the atoms that the element may have in a cell, e.g., "O 0.50 0.70".
+  // Unlike the elemental volumes, the user lists only the elements they want
+  //   to restrict; any element left out is unrestricted.
+  // We will ignore "empty" entries, and an input with no entry at all clears
+  //   any limits that is already set.
+  // Return false if we fail to read any "non-empty" entry; in that case
+  //   the object keeps its previous value (if any).
+
+  // Basic sanity checks
+  if (compList().isEmpty()) {
+    Common::error(QString("%1: composition is not set.").arg(__func__));
+    return false;
+  }
+
+  // List of chemical elements in the system
+  QStringList chemSystem = getChemicalSystem();
+
+  // Final processed elemental fractions.
+  EleFraction out;
+
+  // Start processing the entries.
+  int nonEmptyEntries = 0;
+  QStringList entries = s.split(',');
+
+  for (int i = 0; i < entries.size(); i++) {
+    QString form;
+    QList<double> parsedValues;
+    QString parseError;
+
+    // Ignore empty entries.
+    if (entries[i].trimmed().isEmpty())
+      continue;
+
+    nonEmptyEntries += 1;
+
+    if (!parseFormulaWithTrailingDoubles(entries[i], 2, form, parsedValues, &parseError)) {
+      Common::error(parseError);
+      return false;
+    }
+    const double fmin = parsedValues.at(0);
+    const double fmax = parsedValues.at(1);
+
+    // Fractions are shares of the cell, so they live between zero and one.
+    if (fmin < 0.0 || fmax > 1.0 || fmax < fmin) {
+      Common::error(QString("Incorrect limits for elemental fraction entry '%1'.").arg(entries[i]));
+      return false;
+    }
+
+    // The entry names one element: a fraction has no atom count to go with it,
+    //   so the input is "O" and not "O2", and we look the symbol up directly.
+    uint atomcn = Atoms::ElementInfo::getAtomicNum(form.toStdString());
+    if (atomcn == 0) {
+      Common::error(QString("Elemental fraction entry '%1' must start with a "
+                            "single chemical symbol.").arg(entries[i]));
+      return false;
+    }
+    QString symbol = QString::fromStdString(Atoms::ElementInfo::getAtomicSymbol(atomcn));
+
+    // Symbol must be on the list.
+    if (!chemSystem.contains(symbol)) {
+      Common::error(QString("Elemental fraction for unknown symbol '%1'.").arg(symbol));
+      return false;
+    }
+
+    // Only one entry per element.
+    if (out.getFractionAtomicNumbers().contains(atomcn)) {
+      Common::error(QString("Repeated elemental fraction entry for '%1'.").arg(symbol));
+      return false;
+    }
+
+    out.setElementFractionRange(atomcn, fmin, fmax);
+  }
+
+  // If no non-empty entries are given, the restriction is removed.
+  if (nonEmptyEntries == 0) {
+    eleFractions().clearElementFractions();
+    return true;
+  }
+
+  // We're good! Assign the main elemental fraction object
+  eleFractions().clearElementFractions();
+  eleFractions() = out;
+
+  return true;
+}
+
 bool XtalOpt::processInputCustomIAD(QString s)
 {
   QStringList splitLine = s.split(",", QtCompat::SkipEmptyParts);
@@ -1994,14 +2112,22 @@ bool XtalOpt::rebuildDerivedSettings()
   else if (ok && !processInputReferenceEnergies(getInputEneRefsString()))
     ok = false;
 
-  // 1c) Elemental volumes depend on a composition (lenient: a bad value is
-  //     ignored, not fatal). With no composition there are no volumes.
+  // 1c) Elemental volumes depend on a composition. A bad value fails the parsing.
+  //     With no composition there are no limits.
   if (compList().isEmpty())
     eleVolumes().clearElementVolumes();
-  else if (!processInputElementalVolumes(getInputEleVolmString()))
-    Common::warning("Ignoring elemental volume input.");
+  else if (ok && !processInputElementalVolumes(getInputEleVolmString()))
+    ok = false;
 
-  // 1d) Per-element minimum radii (also refreshed inside the composition parse;
+  // 1d) Elemental fraction limits depend on a composition. A bad value fails the parsing.
+  //     Dropping the limits would let the search run over the whole chemical space.
+  //     With no composition there are no limits.
+  if (compList().isEmpty())
+    eleFractions().clearElementFractions();
+  else if (ok && !processInputElementalFractions(getInputEleFracString()))
+    ok = false;
+
+  // 1e) Per-element minimum radii (also refreshed inside the composition parse;
   //    doing it here too lets rebuildDerivedSettings() recompute everything on its own).
   refreshElementMinRadii();
 

@@ -39,8 +39,9 @@
 #include <common/numericutils.h>
 
 #include <common/compatibility/qt_compat.h>
+#include <QByteArray>
+#include <QChar>
 #include <QDateTime>
-#include <QDir>
 #include <QFileInfo>
 #include <QMetaObject>
 #include <QThread>
@@ -1099,15 +1100,15 @@ int SearchBase::selectTournamentParent(const QList<Structure*>& structures,
   else
     parent = (Common::getRandDouble() < 0.5) ? str_a : str_b;
 
-  if (m_debugOutput) {
-    QString outs = QString("\n   Selected (tournament) %1 from structures with rank-dist (%2)")
+  if (Common::debugOutputEnabled()) {
+    QString outs = QString("Selected (tournament) %1 from structures with rank-dist (%2)")
       .arg(structures[parent]->getTag(),7).arg(total);
     outs += QString("\n   %1   %2   %3").arg(structures[str_a]->getTag(),7)
                     .arg(strFrnt[str_a], 4).arg(strDist[str_a],10,'f',6);
     outs += QString("\n   %1   %2   %3").arg(structures[str_b]->getTag(),7)
                     .arg(strFrnt[str_b], 4).arg(strDist[str_b],10,'f',6);
     outs += QString("\n\n");
-    Common::message(outs);
+    Common::debug(outs);
   }
 
   return parent;
@@ -1194,9 +1195,9 @@ void SearchBase::rebuildParentSelectionData(const QList<Structure*>& structures)
         strFrnt[fronts[i][j]] = i;
   }
 
-  // extra "debug-like" output (if verbose output is set)
-  if (m_debugOutput && strNumb > 0) {
-    QString debOuts = "\n   STARTOBJECTIVESDATA=============\n";
+  // Debug output: the objective data and probabilities of all structures.
+  if (Common::debugOutputEnabled() && strNumb > 0) {
+    QString debOuts = "STARTOBJECTIVESDATA=============\n";
     debOuts += QString("   Total structures: %1 - ").arg(strNumb,5);
     debOuts += QString("Precision: %1 - ").arg(m_objectivePrecision);
     if (usePareto) {
@@ -1232,8 +1233,8 @@ void SearchBase::rebuildParentSelectionData(const QList<Structure*>& structures)
       }
       debOuts += QString("\n");
     }
-    debOuts += "   ENDOBJECTIVESDATA===============\n";
-    Common::message(debOuts);
+    debOuts += "       ENDOBJECTIVESDATA===============\n\n";
+    Common::debug(debOuts);
   }
 
   table.objData = std::move(objData);
@@ -1439,12 +1440,12 @@ Structure* SearchBase::selectParentStructure(size_t poolSize)
     }
   }
 
-  if (m_debugOutput) {
+  if (Common::debugOutputEnabled()) {
     QString scaltype = "scalar-basic";
     if (usePareto)
       scaltype = "scalar-pareto";
 
-    QString outs = QString("\n   Selected (%1) %2 ( r = %3 ) from structures with probs (%5)")
+    QString outs = QString("Selected (%1) %2 ( r = %3 ) from structures with probs (%5)")
       .arg(scaltype).arg(structures[parent]->getTag(),7).arg(r,8,'f',6).arg(probs.size());
     outs += QString("\n      structure : energetics :    probs   : cumulative probs\n");
     double previousProbs = 0.0;
@@ -1456,7 +1457,7 @@ Structure* SearchBase::selectParentStructure(size_t poolSize)
       previousProbs = elem.second;
     }
     outs += QString("\n");
-    Common::message(outs);
+    Common::debug(outs);
   }
 
   return structures[parent];

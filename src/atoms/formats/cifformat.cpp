@@ -23,6 +23,7 @@
 
 #include <spglib/spglib.h>
 
+#include <QChar>
 #include <QFile>
 #include <QStringList>
 #include <QTextStream>

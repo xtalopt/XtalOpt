@@ -21,14 +21,14 @@
 #include <xtalopt/xtalopt.h>
 
 #include <common/compatibility/platform_compat.h>
-#include <common/constants.h>
 #include <search/queuemanager.h>
 #include <search/tracker.h>
-#include <common/fileutils.h>
 #include <atoms/formats/vaspformat.h>
 
 #include <QAction>
 #include <QApplication>
+#include <QBrush>
+#include <QByteArray>
 #include <QCheckBox>
 #include <QClipboard>
 #include <QColor>
@@ -38,16 +38,24 @@
 #include <QFile>
 #include <QFileDialog>
 #include <QFileInfo>
+#include <QFont>
 #include <QImage>
+#include <QIODevice>
 #include <QMenu>
 #include <QMessageBox>
 #include <QPainter>
+#include <QPen>
+#include <QPoint>
+#include <QPointF>
 #include <QPushButton>
+#include <QReadLocker>
 #include <QRectF>
 #include <QReadWriteLock>
-#include <QSettings>
 #include <QSignalBlocker>
+#include <QSize>
+#include <QSizeF>
 #include <QTextStream>
+#include <QWriteLocker>
 
 #include <qwt_plot_canvas.h>
 #include <qwt_plot_renderer.h>
@@ -92,7 +100,7 @@ PlotStatusCategory plotStatusCategory(const Xtal* xtal)
     return Psc_Complete;
   if (xtal->isScriptDismissedState())
     return Psc_Dismissed;
-  if (xtal->isStoppedFinalState())
+  if (xtal->isTerminalFailureState())
     return Psc_Failed;
 
   return Psc_Inprogress;
@@ -377,8 +385,7 @@ void TabPlot::savePlotImage()
   QString filename = QFileDialog::getSaveFileName(m_tab_widget, tr("Save Plot View"),
      QDir(Settings::recentLookupDirectory("plotImage", defaultSaveDir()))
           .filePath("xtalopt-plot.png"),
-    tr("PNG Image (*.png);;JPEG Image (*.jpg *.jpeg);;BMP Image (*.bmp)"), &selectedFilter,
-    QFileDialog::DontUseNativeDialog);
+    tr("PNG Image (*.png);;JPEG Image (*.jpg *.jpeg);;BMP Image (*.bmp)"), &selectedFilter);
   if (filename.isEmpty())
     return;
 
@@ -430,8 +437,7 @@ void TabPlot::savePlotData()
   QString filename = QFileDialog::getSaveFileName(m_tab_widget, tr("Save Plot Data"),
      QDir(Settings::recentLookupDirectory("plotData", defaultSaveDir()))
           .filePath("xtalopt-plot.dat"),
-    tr("Data files (*.dat);;Text files (*.txt)"), nullptr,
-    QFileDialog::DontUseNativeDialog);
+    tr("Data files (*.dat);;Text files (*.txt)"));
   if (filename.isEmpty())
     return;
   if (QFileInfo(filename).suffix().isEmpty())

@@ -1,5 +1,5 @@
 /**********************************************************************
-  XtalOptGenetic - Tools necessary for genetic structure optimization
+  XtalOptGenetic - Genetic operations for evolving parent structures
 
   Copyright (C) 2009-2011 by David C. Lonie
   Copyright (C) 2026 Samad Hajinazar
@@ -24,7 +24,12 @@
 
 #include <common/numericutils.h>
 
+#include <QMultiHash>
+#include <QReadLocker>
 #include <QStringList>
+#include <QWriteLocker>
+
+#include <algorithm>
 
 using namespace std;
 using namespace Search;
@@ -42,9 +47,9 @@ QString listToString(const QList<T>& values)
   return "[" + strings.join(", ") + "]";
 }
 
-// Pick which axis is cut first, then select the other two randomly.
 QList<int> randomAxisOrder()
 {
+  // Pick which axis is cut first, then select the other two randomly.
   QList<int> axes;
   axes.append(static_cast<int>(floor(Common::getRandDouble() * 3)));
   if (axes.at(0) >= 3)
@@ -182,33 +187,123 @@ inline int findClosestComposition(const QList<uint>& counts, const QList<CellCom
   return Common::findMinIndex(avglist);
 }
 
-// Change the counts to the desired total.
-bool rebalanceCountsToTotal(QList<uint>& targetCounts, int desiredTotal)
+bool rebalanceCountsToTotal(QList<uint>& counts, int total, const EleFraction& fracs,
+                            const QList<uint>& atomicNums, bool keepCounts)
 {
-  int Ntypes = targetCounts.size();
-  if (Ntypes == 0 || desiredTotal < Ntypes)
+  // Set the counts for a cell of "total" atoms, keeping every count inside its
+  //   limits: at least one atom per type, and the elemental fractions (if any).
+  // With "keepCounts", the given counts are changed as little as possible;
+  //   otherwise, a random split is picked, and every possible split has the
+  //   same chance.
+  // Return false if no counts of that total can meet the limits; the counts are
+  //   then left unchanged.
+  QList<uint> lowest;
+  QList<uint> highest;
+  if (!fracs.getCountRanges(atomicNums, total, lowest, highest))
     return false;
 
+  if (!keepCounts) {
+    // How to share the remaining atoms among the elements (randomly):
+    // Each element first gets its minimum count. Then, for the desired total, we know
+    //   how many more atoms (R) the cell needs, and only need to share them among the
+    //   elements. We cut R at random places into n parts (n the number of elements:
+    //   so n - 1 cuts), where any part can be zero, and add each part to one element.
+    // E.g., a cell of 8 atoms with 2 elements and minimum counts of 1 and 4 needs
+    //   R = 3 more atoms; the 3 atoms can be cut as "oo|o" (2 and 1 more atoms),
+    //   "o|oo" (1 and 2), "|ooo" (0 and 3) or "ooo|" (3 and 0).
+    // This way, every possible sharing has the same chance (unlike adding atoms one by one
+    //   to random elements which favors equal shares).
+    // If a sharing gives an element too many atoms (this can only happen with
+    //   fraction limits), we try again, up to 100 times.
+    const int n = lowest.size();
+    int remaining = total;
+    for (const auto& count : lowest)
+      remaining -= count;
+
+    for (int attempt = 0; attempt < 100; attempt++) {
+      QList<int> cuts;
+      while (cuts.size() < n - 1) {
+        const int cut = Common::getRandInt(0, remaining + n - 2);
+        if (!cuts.contains(cut))
+          cuts.append(cut);
+      }
+      std::sort(cuts.begin(), cuts.end());
+      cuts.prepend(-1);
+      cuts.append(remaining + n - 1);
+
+      QList<uint> candidate;
+      bool withinMaximums = true;
+      for (int i = 0; i < n; i++) {
+        const uint count = lowest[i] + (cuts[i + 1] - cuts[i] - 1);
+        candidate.append(count);
+        if (count > highest[i])
+          withinMaximums = false;
+      }
+      if (withinMaximums) {
+        counts = candidate;
+        return true;
+      }
+    }
+
+    // Fallback: tight limits can reject every random split. Then we start from
+    //   the minimum counts and add the remaining atoms one by one (below).
+    counts = lowest;
+  }
+
+  // Adjust every count inside its limits first.
   int current = 0;
-  for (const auto& count : targetCounts)
-    current += count;
-  int Ndiff = current - desiredTotal; // (-) add, (+) remove
-  for (int pass = 0; Ndiff != 0; /*increment below*/) {
-    int i = pass % Ntypes;
-    if (Ndiff > 0 && targetCounts[i] > 1) {
-      targetCounts[i]--; // remove one
-      Ndiff -= 1;
+  for (int i = 0; i < counts.size(); i++) {
+    if (counts[i] < lowest[i])
+      counts[i] = lowest[i];
+    else if (counts[i] > highest[i])
+      counts[i] = highest[i];
+    current += counts[i];
+  }
+
+  // Then add or remove one atom at a time; each time, pick randomly among the
+  //   elements that can still take the change.
+  int Ndiff = current - total; // (-) add, (+) remove
+  while (Ndiff != 0) {
+    QList<int> eligible;
+    for (int i = 0; i < counts.size(); i++) {
+      if ((Ndiff > 0 && counts[i] > lowest[i]) || (Ndiff < 0 && counts[i] < highest[i]))
+        eligible.append(i);
     }
-    else if (Ndiff < 0) {
-      targetCounts[i]++; // add one
-      Ndiff += 1;
+    const int i = eligible.at(Common::getRandInt(0, eligible.size() - 1));
+    if (Ndiff > 0) {
+      counts[i]--; // remove one
+      Ndiff--;
+    } else {
+      counts[i]++; // add one
+      Ndiff++;
     }
-    pass++;
   }
   return true;
 }
 
-// Change the atom counts in the new crystal.
+bool countsAreWithinFractions(const EleFraction& fracs, const QList<uint>& atomicNums,
+                              const QList<uint>& counts)
+{
+  // Check if a given element count is inside the element fraction limits.
+  if (fracs.getFractionAtomicNumbers().isEmpty())
+    return true;
+
+  int total = 0;
+  for (const auto& count : counts)
+    total += count;
+
+  QList<uint> loCounts, hiCounts;
+  if (!fracs.getCountRanges(atomicNums, total, loCounts, hiCounts))
+    return false;
+
+  for (int i = 0; i < counts.size(); i++) {
+    if (counts[i] < loCounts[i] || counts[i] > hiCounts[i])
+      return false;
+  }
+
+  return true;
+}
+
 void applyCompositionDeltas(Xtal* nxtal, QList<int>& deltas, QList<uint>& nxtalCounts,
                             const QList<QString>& refSymbols,
                             const EleScaledRadii& elrad, bool useScaledIAD, bool useCustomIAD,
@@ -216,6 +311,7 @@ void applyCompositionDeltas(Xtal* nxtal, QList<int>& deltas, QList<uint>& nxtalC
                             int maxAttempts, bool verbose,
                             const QString& tag, const char* context)
 {
+  // Change the atom counts in the new crystal.
   for (int i = 0; i < deltas.size(); i++) {
     uint atomicnum = Atoms::ElementInfo::getAtomicNum(refSymbols.at(i).toStdString());
     // No fix is needed
@@ -259,7 +355,7 @@ void applyCompositionDeltas(Xtal* nxtal, QList<int>& deltas, QList<uint>& nxtalC
     if (deltas[i] != 0) {
       if (verbose) {
         Common::message(
-          QString("   %1: failed to adjust remaining %2 atoms for %3 (%4)")
+          QString("   genop %1: failed to adjust remaining %2 atoms for %3 (%4)")
             .arg(context).arg(deltas[i]).arg(refSymbols[i]).arg(tag));
       }
     }
@@ -406,6 +502,7 @@ void exchange(Xtal* xtal, uint exchanges)
 Xtal* XtalOptGenetic::crossover(Xtal* xtal1, Xtal* xtal2, const QList<CellComp>& compa,
                                 const EleScaledRadii& elrad, uint numCuts, double minContribution,
                                 double& percent1, double& percent2, int minatoms, int maxatoms,
+                                const EleFraction& fracs,
                                 bool isVcSearch, bool verbose, bool useScaledIAD,
                                 bool useCustomIAD,
                                 const PairCustomDistances* customIADs)
@@ -528,7 +625,7 @@ Xtal* XtalOptGenetic::crossover(Xtal* xtal1, Xtal* xtal2, const QList<CellComp>&
   percent2  = 100.0 - percent1;
 
   if (verbose) {
-    QString tmp_par = QString("   %1: %2 + %3 cut on axes %4,%5 : ribbon markers %6% %7% : ")
+    QString tmp_par = QString("   genop %1: %2 + %3 cut on axes %4,%5 : ribbon markers %6% %7% : ")
                       .arg(__func__)
                       .arg(tag1)
                       .arg(tag2)
@@ -611,9 +708,10 @@ Xtal* XtalOptGenetic::crossover(Xtal* xtal1, Xtal* xtal2, const QList<CellComp>&
 
   // Find "target atom counts" of the new cell by possibly needed
   //   adjustments to the current counts of nxtal:
-  // CASE1: variable-composition search: just make sure no element is
-  //   absent in the final cell. Here, we also need to make sure that
-  //   the min/max atoms limits are maintained.
+  // CASE1: variable-composition search: keep every element present and
+  //   maintain the atom-count and elemental-fraction limits, while keeping
+  //   the joined cell size where possible (and its composition, if it meets
+  //   the fraction limits).
   // CASE2: fixed- or multi-composition search: if both/any parents have
   //   "valid" composition, we will chose the target from them. Otherwise,
   //   we will select the "best" composition from the list, i.e., the one
@@ -624,27 +722,59 @@ Xtal* XtalOptGenetic::crossover(Xtal* xtal1, Xtal* xtal2, const QList<CellComp>&
   int targetParent = -1;    // FC/MC : which parent we choose?
   int chosenComp = -1;      // FC/MC : which composition from list (if needed)?
 
-  if (isVcSearch) {
-    int targetTotalCounts = 0;
-    for (int i = 0; i < refSymbols.size(); i++) {
-      uint numA = (nxtalCounts[i] == 0) ? 1 : nxtalCounts[i];
-      targetCounts.append(numA);
-      targetTotalCounts += numA;
-    }
-    // Make sure that the total target count is within the min/max
-    //   atom count limits.
-    int desiredTotal = targetTotalCounts;
-    if      (desiredTotal < minatoms) desiredTotal = minatoms;
-    else if (desiredTotal > maxatoms) desiredTotal = maxatoms;
+  // The elements of the system (same order as the reference symbols).
+  const QList<uint> atomicNums = compa[0].getCompositionAtomicNumbers();
 
-    if (!rebalanceCountsToTotal(targetCounts, desiredTotal)) {
-      Common::error("Could not adjust atom counts in crossover!");
+  if (isVcSearch) {
+    // Aim for the joined cell size, with one atom added for each missing element,
+    //   kept within the total atom count limits. If the elemental fractions can't
+    //   be met at that size, use the nearest size that can meet them (the smaller
+    //   one first).
+    QList<uint> joinedCounts;
+    int desiredTotal = 0;
+    for (const auto& count : nxtalCounts) {
+      joinedCounts.append((count == 0) ? 1 : count);
+      desiredTotal += joinedCounts.last();
+    }
+
+    if (desiredTotal < minatoms)
+      desiredTotal = minatoms;
+    else if (desiredTotal > maxatoms)
+      desiredTotal = maxatoms;
+
+    int chosenTotal = -1;
+    for (int step = 0; step <= maxatoms - minatoms && chosenTotal < 0; step++) {
+      const int smaller = desiredTotal - step;
+      const int larger = desiredTotal + step;
+      if (smaller >= minatoms && fracs.canBeMet(atomicNums, smaller, smaller))
+        chosenTotal = smaller;
+      else if (step > 0 && larger <= maxatoms && fracs.canBeMet(atomicNums, larger, larger))
+        chosenTotal = larger;
+    }
+
+    if (chosenTotal < 0) {
+      if (verbose) {
+        Common::message(QString("   genop %1: could not find counts within the atom and fraction limits")
+                        .arg(__func__));
+      }
       nxtalLocker.unlock();
       delete nxtal;
       return nullptr;
     }
-    targetTotalCounts = desiredTotal;
-    //
+
+    // Which atom counts for the new cell:
+    // If the joined cell already meets the fraction limits, we keep its counts as
+    //   much as possible (only fixing the cell size, if needed).
+    // Otherwise, the parents' counts are not a good guide, and we pick random
+    //   counts within the limits (the same way as permucomp). Moving to the nearest
+    //   allowed counts instead would give all such cells the same composition,
+    //   right at the edge of the limits.
+    // E.g., with "Sn 0.75 1.0", a joined Na5Sn5 cell needs at least 8 Sn atoms:
+    //   the nearest counts always give Na2Sn8, while random counts can also give Na1Sn9.
+    // The chosen cell size meets the limits, so this always works.
+    targetCounts = nxtalCounts;
+    const bool keepCurrentCounts = countsAreWithinFractions(fracs, atomicNums, joinedCounts);
+    rebalanceCountsToTotal(targetCounts, chosenTotal, fracs, atomicNums, keepCurrentCounts);
   } else { // fixed/multi-composition search
     // Find the target parent (if any)
     if (validComp1 && validComp2) {
@@ -672,7 +802,9 @@ Xtal* XtalOptGenetic::crossover(Xtal* xtal1, Xtal* xtal2, const QList<CellComp>&
       chosenComp = findClosestComposition(nxtalCounts, compa);
       // Sanity check: this can't happen!
       if (chosenComp < 0) {
-        Common::error("Could not select from composition list in crossover!");
+        if (verbose) {
+          Common::message(QString("   genop %1: could not select from composition list").arg(__func__));
+        }
         nxtalLocker.unlock();
         delete nxtal;
         return nullptr;
@@ -696,7 +828,7 @@ Xtal* XtalOptGenetic::crossover(Xtal* xtal1, Xtal* xtal2, const QList<CellComp>&
   }
 
   if (verbose) {
-    Common::message(QString("   %1: counts initial %2 target %3 parent "
+    Common::message(QString("   genop %1: counts initial %2 target %3 parent "
                           "%4 comp %5 deltas %6 - %7 %8")
                     .arg(__func__,
                          listToString(nxtalCounts),
@@ -782,6 +914,19 @@ Xtal* XtalOptGenetic::crossover(Xtal* xtal1, Xtal* xtal2, const QList<CellComp>&
   applyCompositionDeltas(nxtal, deltas, nxtalCounts, refSymbols, elrad,
                          useScaledIAD, useCustomIAD, customIADs, maxAttempts, verbose,
                          tag1 + "+" + tag2, __func__);
+
+  // Adding atoms can fail, so the cell may not have the composition we
+  //   aimed for; with fraction limits we keep only a cell that meets the limits
+  //   and let the caller try again.
+  if (isVcSearch && !countsAreWithinFractions(fracs, atomicNums, nxtalCounts)) {
+    if (verbose) {
+      Common::message(QString("   genop %1: counts %2 are outside the elemental fractions (%3 %4)")
+                      .arg(__func__, listToString(nxtalCounts), tag1, tag2));
+    }
+    nxtalLocker.unlock();
+    delete nxtal;
+    return nullptr;
+  }
 
   // Done!
   nxtal->wrapAtomsToCell();
@@ -981,8 +1126,13 @@ Xtal* XtalOptGenetic::permutomic(Xtal* xtal, const CellComp& comp, const EleScal
   if      (desiredTotal < minatoms) desiredTotal = minatoms;
   else if (desiredTotal > maxatoms) desiredTotal = maxatoms;
 
-  if (!rebalanceCountsToTotal(targetCounts, desiredTotal)) {
-    Common::error("Could not adjust atom counts in permutomic!");
+  // Permutomic is not limited by the elemental fractions; its counts are kept
+  //   as close as possible.
+  if (!rebalanceCountsToTotal(targetCounts, desiredTotal, EleFraction(),
+                              comp.getCompositionAtomicNumbers(), true)) {
+    if (verbose) {
+      Common::message(QString("   genop %1: could not adjust atom counts").arg(__func__));
+    }
     nxtalLocker.unlock();
     delete nxtal;
     return nullptr;
@@ -1003,7 +1153,7 @@ Xtal* XtalOptGenetic::permutomic(Xtal* xtal, const CellComp& comp, const EleScal
   }
 
   if (verbose) {
-    Common::message(QString("   %1: counts initial %2 target %3 "
+    Common::message(QString("   genop %1: counts initial %2 target %3 "
                           "deltas %4 - %5")
                     .arg(__func__,
                          listToString(nxtalCounts),
@@ -1026,7 +1176,8 @@ Xtal* XtalOptGenetic::permutomic(Xtal* xtal, const CellComp& comp, const EleScal
 }
 
 Xtal* XtalOptGenetic::permucomp(Xtal* xtal, const CellComp& comp, const EleScaledRadii& elrad,
-                                int minatoms, int maxatoms, bool verbose, bool useScaledIAD,
+                                int minatoms, int maxatoms, const EleFraction& fracs,
+                                bool verbose, bool useScaledIAD,
                                 bool useCustomIAD,
                                 const PairCustomDistances* customIADs)
 {
@@ -1061,42 +1212,32 @@ Xtal* XtalOptGenetic::permucomp(Xtal* xtal, const CellComp& comp, const EleScale
   double sigma_lattice = 0.25 * Common::getRandDouble();
   strain(nxtal, sigma_lattice);
 
-  // Now, we create a "new random composition" as follows:
-  //  (1) Initiate a list of random counts for all elements each
-  //      ranging from "1" and up to "max atoms",
-  //  (2) Randomly generate a new total target total atom count in
-  //      the range of largest of minatoms/number of types (so we can
-  //      have at least one atom per type while maintaining the minatoms)
-  //      and up to the maxatoms.
-  //  (3) In case the initialized total atom count is larger than the
-  //      target total, reduce atom counts of species one by one (making
-  //      sure we have at least 1 atom per type) until we reach the desired
-  //      total atom count.
+  // The elements of the system (same order as the reference symbols).
+  const QList<uint> atomicNums = comp.getCompositionAtomicNumbers();
 
-  // Initiate the new counts: randomly from 1 to max atom counts
-  QList<uint> targetCounts;
-  uint rng = static_cast<unsigned int>(maxatoms);
-  for (int i = 0; i < nxtalCounts.size(); i++) {
-    targetCounts.push_back(Common::getRandUInt(1, rng));
+  // Pick a random cell size that the total atom count limits and elemental fractions allow.
+  QList<int> feasibleTotals;
+  for (int total = minatoms; total <= maxatoms; total++) {
+    if (fracs.canBeMet(atomicNums, total, total))
+      feasibleTotals.append(total);
   }
-
-  // Generate a target total atom count between the largest of
-  //   "number of types"/"min atoms" and "max atoms"; such that
-  //   we are within min/max total count limits, and can have
-  //   at least one atom per type.
-  // We will then adjust the current counts to match the desired
-  //   total atom count.
-  int lowestDesired = nxtalCounts.size();
-  if (lowestDesired < minatoms) lowestDesired = minatoms;
-  //
-  int desiredTotal = Common::getRandUInt(lowestDesired, maxatoms);
-
-  if (!rebalanceCountsToTotal(targetCounts, desiredTotal)) {
-    Common::error("Could not adjust atom counts in permucomp!");
+  if (feasibleTotals.isEmpty()) {
+    if (verbose) {
+      Common::message(QString("   genop %1: could not find a cell size within the atom and fraction limits")
+                      .arg(__func__));
+    }
     nxtalLocker.unlock();
     delete nxtal;
     return nullptr;
   }
+  const int desiredTotal = feasibleTotals.at(Common::getRandInt(0, feasibleTotals.size() - 1));
+
+  // Pick random counts for the chosen size (it is from the list above of feasible
+  //   totals, so esseintially this works with any fraction limits 'fracs').
+  //
+  QList<uint> targetCounts;
+  rebalanceCountsToTotal(targetCounts, desiredTotal, fracs, atomicNums, false);
+
   // Now, find deltas
   // List "deltas" is for all types, with each element of the list:
   //   (deltas[i] > 0): type "i" has extra atoms; we need to remove
@@ -1108,8 +1249,7 @@ Xtal* XtalOptGenetic::permucomp(Xtal* xtal, const CellComp& comp, const EleScale
   }
 
   if (verbose) {
-    Common::message(QString("   %1: counts initial %2 target %3 "
-                          "deltas %4 - %5")
+    Common::message(QString("   genop %1: counts initial %2 target %3 deltas %4 - %5")
                     .arg(__func__,
                          listToString(nxtalCounts),
                          listToString(targetCounts),
@@ -1126,6 +1266,19 @@ Xtal* XtalOptGenetic::permucomp(Xtal* xtal, const CellComp& comp, const EleScale
   applyCompositionDeltas(nxtal, deltas, nxtalCounts, refSymbols, elrad,
                          useScaledIAD, useCustomIAD, customIADs, 1000,
                          verbose, parentTag, __func__);
+
+  // Adding atoms can fail, so the cell may not have the composition we
+  //   aimed for; with fraction limits we keep only a cell that meets the limits
+  //   and let the caller try again.
+  if (!countsAreWithinFractions(fracs, atomicNums, nxtalCounts)) {
+    if (verbose) {
+      Common::message(QString("   genop %1: counts %2 are outside the elemental fractions (%3)")
+                      .arg(__func__, listToString(nxtalCounts), parentTag));
+    }
+    nxtalLocker.unlock();
+    delete nxtal;
+    return nullptr;
+  }
 
   // We're done!
   nxtal->wrapAtomsToCell();

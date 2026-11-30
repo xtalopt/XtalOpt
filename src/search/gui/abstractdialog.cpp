@@ -16,19 +16,16 @@
 
 #include <search/gui/abstractdialog.h>
 #include <search/gui/guiinterface.h>
-#include <common/gui/qt_compat_gui.h>
 
 #include <search/search.h>
 #include <search/optimizer.h>
 #include <search/structure.h>
 #include <search/tracker.h>
 
-#include <QApplication>
 #include <QDir>
 #include <QFileDialog>
 #include <QFontMetrics>
 #include <QInputDialog>
-#include <QWriteLocker>
 #include <QLabel>
 #include <QLineEdit>
 #include <QMessageBox>
@@ -36,10 +33,10 @@
 #include <QProgressBar>
 #include <QPushButton>
 #include <QSizePolicy>
+#include <QWidget>
 
 #include <QTabWidget>
 #include <QTimer>
-#include <QThread>
 #include <QtConcurrent>
 
 using namespace std;
@@ -124,14 +121,8 @@ void AbstractDialog::initialize()
   // Disable the save button until a session begins
   ui_push_save->setEnabled(false);
 
-  // Resize to a fixed fraction of the available screen so the window looks
-  // consistent regardless of OS, display DPI, or Qt version.
-  // qBound contains the result so the window is never uncomfortably small on
-  // low-res displays or uncomfortably large on big external monitors.
-  const QRect avail = QtCompat::primaryScreenAvailableGeometry();
-  const int w = qBound(760, qRound(avail.width()  * 0.65), 950);
-  const int h = qBound(500, qRound(avail.height() * 0.58), 620);
-  resize(w, h);
+  // Open at the smallest size the contents allow (as if shrunk by hand).
+  resize(minimumSizeHint());
 }
 
 AbstractDialog::~AbstractDialog()
@@ -195,7 +186,7 @@ void AbstractDialog::resumeSession()
   QString filename;
   filename = QFileDialog::getOpenFileName(
     this, QString("Load search state settings file"), resumeStartDirectory(),
-    "*.state;;*.*", 0, QFileDialog::DontUseNativeDialog);
+    "*.state;;*.*");
 
   // Give the derived dialog a chance on the GUI thread to decide how the
   //   resume should run before the background thread starts.

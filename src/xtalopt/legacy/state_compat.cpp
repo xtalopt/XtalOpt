@@ -26,12 +26,15 @@
 #include <QDir>
 #include <QFile>
 #include <QHash>
+#include <QIODevice>
 #include <QMap>
 #include <QSettings>
 #include <QStringList>
 #include <QTemporaryFile>
 #include <QTextStream>
 #include <QVariant>
+#include <QVariantHash>
+#include <QVariantList>
 
 #include <algorithm>
 #include <limits>

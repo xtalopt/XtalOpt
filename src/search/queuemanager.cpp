@@ -30,7 +30,6 @@
 #include <QDateTime>
 #include <QDir>
 #include <QSet>
-#include <memory>
 #include <QReadWriteLock>
 #include <QThread>
 #include <QThreadPool>
@@ -225,10 +224,6 @@ void QueueManager::runHandler(Structure* s, StructureHandlerType handler)
   static_assert(sizeof(kWorkers) / sizeof(kWorkers[0]) == SubmissionHandler,
                 "kWorkers needs one entry per state function.");
 
-  if (handler == SubmissionHandler) {
-    addStructureToSubmissionQueue(s);
-    return;
-  }
   // These handlers do not have worker functions.
   if (handler >= SubmissionHandler)
     return;
@@ -512,15 +507,6 @@ void QueueManager::checkRunning()
       QReadLocker structLocker(&structure->lock());
       status = structure->getStatus();
     }
-    // Check the structure state before the exact state table.
-    if (Structure::isScriptFailedState(status)) {
-      runHandler(structure, ScriptFailHandler);
-      continue;
-    }
-    if (Structure::isScriptDismissedState(status)) {
-      runHandler(structure, ScriptDismissHandler);
-      continue;
-    }
     if (Structure::isScriptCalculationState(status)) {
       // Check for objc/const script outputs
       watchScriptCalculation(structure, status == Structure::ConstraintCalculation);
@@ -547,6 +533,9 @@ void QueueManager::checkRunning()
       { Structure::Removed,           FailedHandler },
       { Structure::Restart,           RestartHandler },
       { Structure::ScriptCalculation, ScriptCalculationHandler },
+      { Structure::ObjcFailed,        ScriptFailHandler },
+      { Structure::ConsFailed,        ScriptFailHandler },
+      { Structure::Dismissed,         ScriptDismissHandler },
     };
 
     for (const auto& row : kStateActions) {
@@ -1138,8 +1127,6 @@ void QueueManager::handleScriptDismissedStructure(Structure* s)
   Common::warning(tr("Script calculation Dismiss (%1): removing the structure %2 ")
       .arg(objectiveOrConstraintDismissState(s)).arg(s->getTag()));
   */
-
-  s->setStatus(Structure::Dismissed);
 
   // Release the structure lock before stopping the job: stopJob() may make
   // blocking invokes into the QM thread, which takes per-structure locks.

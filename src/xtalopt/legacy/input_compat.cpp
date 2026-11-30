@@ -20,8 +20,10 @@
 #include <common/output.h>
 #include <atoms/eleminfo.h>
 
+#include <QByteArray>
 #include <QFile>
-#include <QMap>
+#include <QFileDevice>
+#include <QIODevice>
 #include <QRegularExpression>
 #include <QSet>
 #include <QString>

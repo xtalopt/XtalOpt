@@ -51,7 +51,7 @@ public slots:
 signals:
 
 private:
-  Ui::Tab_Opt ui;
+  Ui::Tab_Search ui;
 };
 }
 

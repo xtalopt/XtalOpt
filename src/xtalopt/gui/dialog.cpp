@@ -20,7 +20,6 @@
 #include <search/structure.h>
 #include <search/optimizer.h>
 #include <common/compatibility/platform_defs.h>
-#include <common/fileutils.h>
 #include <atoms/gui/structureviewdialog.h>
 #include <generatexrd/gui/xrdviewdialog.h>
 
@@ -42,6 +41,7 @@
 #include <QDir>
 #include <QFileDialog>
 #include <QMessageBox>
+#include <QMetaObject>
 #include <QPointer>
 
 using namespace Search;
@@ -234,15 +234,21 @@ bool XtalOptDialog::prepareResumeSession(const QString& filename)
     return false;
 
   // XtalOpt chooses active vs read-only resume before state is restored.
-  QMessageBox::StandardButton reply = QMessageBox::question(this, "Load Session",
-                          "Load this search and resume with submitting jobs?\n\n"
-                          "Choose No to load the session read-only.",
-                          QMessageBox::Yes | QMessageBox::No | QMessageBox::Cancel,
-                          QMessageBox::Yes);
-  if (reply == QMessageBox::Cancel)
-    return false;
+  QMessageBox box(QMessageBox::Question, "Load Session",
+                  "Choose whether to load the session for read-only view, "
+                  "or to resume the search.",
+                  QMessageBox::Cancel, this);
+  QPushButton* readOnlyButton = box.addButton("Load read-only", QMessageBox::ActionRole);
+  QPushButton* resumeButton = box.addButton("Resume search", QMessageBox::ActionRole);
+  box.setDefaultButton(readOnlyButton);
+  box.exec();
 
-  xo->setRunMode(reply == QMessageBox::No ? XtalOpt::RunModeReadOnly : XtalOpt::RunModeGui);
+  if (box.clickedButton() == resumeButton)
+    xo->setRunMode(XtalOpt::RunModeGui);
+  else if (box.clickedButton() == readOnlyButton)
+    xo->setRunMode(XtalOpt::RunModeReadOnly);
+  else
+    return false;
   return true;
 }
 
@@ -260,8 +266,7 @@ void XtalOptDialog::saveSession()
     QString filename = QFileDialog::getSaveFileName(
       this, QString("Save search state file"),
       Settings::recentLookupDirectory("stateSave", defaultSaveDir()),
-      "XtalOpt state (*.state);;All files (*.*)",
-      0, QFileDialog::DontUseNativeDialog);
+      "XtalOpt state (*.state);;All files (*.*)");
 
     if (filename.isEmpty())
       return;
@@ -381,8 +386,7 @@ bool XtalOptDialog::importSettings()
   // Launch file dialog
   QString newFilename = QFileDialog::getOpenFileName(
     this, QString("Import settings from XtalOpt CLI input file"),
-    Settings::recentLookupDirectory("import", defaultSaveDir()), "All files (*.*)",
-    0, QFileDialog::DontUseNativeDialog);
+    Settings::recentLookupDirectory("import", defaultSaveDir()), "All files (*.*)");
 
   // If a valid file is selected
   if (!newFilename.isEmpty()) {
@@ -412,8 +416,7 @@ bool XtalOptDialog::exportSettings()
   // Launch file dialog
   QString newFilename = QFileDialog::getSaveFileName(
     this, QString("Export settings to XtalOpt CLI input file"),
-    Settings::recentLookupDirectory("export", defaultSaveDir()), "All files (*.*)",
-      0, QFileDialog::DontUseNativeDialog);
+    Settings::recentLookupDirectory("export", defaultSaveDir()), "All files (*.*)");
 
   // If a valid file is selected
   if (!newFilename.isEmpty()) {

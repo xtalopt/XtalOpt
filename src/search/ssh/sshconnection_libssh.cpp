@@ -21,14 +21,15 @@
 #include <common/output.h>
 #include <search/ssh/sshmanager_libssh.h>
 
+#include <QByteArray>
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
+#include <QIODevice>
 #include <QThread>
 
 // File access flags for libssh.
 #include <fcntl.h>
-#include <fstream>
 #include <sstream>
 #include <vector>
 

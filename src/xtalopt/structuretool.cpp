@@ -23,8 +23,8 @@
 #include <atoms/geometry.h>
 #include <xtalopt/structuretool.h>
 
-#include <common/fileutils.h>
-
+#include <QChar>
+#include <QLatin1Char>
 #include <QString>
 #include <QStringList>
 #include <QMap>
@@ -35,7 +35,6 @@ extern "C" {
 }
 
 #include <fstream>
-#include <iomanip>
 #include <map>
 #include <memory>
 #include <sstream>

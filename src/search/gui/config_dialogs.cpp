@@ -29,6 +29,8 @@
 #include <search/gui/queueinterfaces/sgedialog.h>
 #include <search/gui/queueinterfaces/slurmdialog.h>
 
+#include <QWidget>
+
 namespace Search {
 
 bool hasOptimizerEditor(const Optimizer* optimizer, const QueueInterface* queueInterface)

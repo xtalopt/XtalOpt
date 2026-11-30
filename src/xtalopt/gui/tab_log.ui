@@ -10,11 +10,6 @@
     <height>460</height>
    </rect>
   </property>
-  <property name="font">
-   <font>
-    <pointsize>11</pointsize>
-   </font>
-  </property>
   <property name="windowTitle">
    <string>Form</string>
   </property>
@@ -27,11 +22,6 @@
    </property>
    <item row="0" column="0">
     <widget class="QPlainTextEdit" name="text_log">
-     <property name="font">
-      <font>
-       <pointsize>11</pointsize>
-      </font>
-     </property>
      <property name="lineWrapMode">
       <enum>QPlainTextEdit::NoWrap</enum>
      </property>
@@ -45,7 +35,7 @@
      <item>
       <widget class="QCheckBox" name="cb_verbose">
        <property name="toolTip">
-        <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;If checked, the run output will contain additional information relevant to monitoring the run progress and debugging the code.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+        <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;If checked, the run output will contain additional information relevant to monitoring the run progress.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
        </property>
        <property name="text">
         <string>Verbose output</string>

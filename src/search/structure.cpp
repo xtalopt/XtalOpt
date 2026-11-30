@@ -19,8 +19,9 @@
 #include <common/output.h>
 #include <common/constants.h>
 
-#include <QFile>
-#include <QStringList>
+#include <QChar>
+#include <QReadLocker>
+#include <QWriteLocker>
 
 #include <algorithm>
 #include <cmath>
@@ -319,7 +320,7 @@ QString Structure::statusText(State state, bool longText)
     case Restart:
       return longText ? "Restarting job" : "Restart";
     case ScriptCalculation:
-      return longText ? "Script Calculation" : "ScriptCalcs";
+      return longText ? "Script handling" : "ScriptHandling";
     case ObjectiveCalculation:
       return longText ? "Calculating objectives" : "ObjcCalcs";
     case ConstraintCalculation:

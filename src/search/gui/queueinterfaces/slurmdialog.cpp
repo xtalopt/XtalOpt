@@ -23,12 +23,16 @@
 
 #include "ui_slurmdialog.h"
 
+#include <QWidget>
+
 namespace Search {
 
 SlurmConfigDialog::SlurmConfigDialog(QWidget* parent, SearchBase* o, SlurmQueueInterface* p)
   : QDialog(parent), m_search(o), m_slurm(p), ui(new Ui::SlurmConfigDialog)
 {
   ui->setupUi(this);
+  // Open at the size the contents need.
+  adjustSize();
 }
 
 SlurmConfigDialog::~SlurmConfigDialog()

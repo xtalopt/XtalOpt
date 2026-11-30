@@ -23,7 +23,6 @@
 #include <common/compatibility/qt_compat.h>
 #include <common/chull.h>
 #include <common/constants.h>
-#include <common/fileutils.h>
 #include <common/matrix.h>
 #include <common/output.h>
 #include <common/random.h>
@@ -45,26 +44,20 @@
 #include <atoms/generators.h>
 #include <atoms/geometry.h>
 
+#include <QLatin1Char>
 #include <QList>
 #include <QReadLocker>
 #include <QReadWriteLock>
-#include <QRegularExpression>
 #include <QStringList>
-#include <QTextStream>
-#include <QTimer>
 #include <QWriteLocker>
 #include <QtConcurrent>
 
 #include <algorithm>
 #include <atomic>
 #include <cmath>
-#include <fstream>
-#include <iostream>
 #include <limits>
 #include <map>
 #include <memory>
-#include <mutex>
-#include <sstream>
 #include <utility>
 #include <vector>
 
@@ -1038,8 +1031,10 @@ Xtal* XtalOpt::generateEmptyXtalWithLattice(CellComp incomp)
   }
 
   if (!xtal) {
-    Common::debug(QString("%1: %2 attempts failed to generate empty cell for composition %3")
-                  .arg(__func__).arg(attemptCount).arg(incomp.getFormula()));
+    if (isVerbose()) {
+      Common::message(QString("   failed to generate an empty cell for %1 after %2 attempts")
+                      .arg(incomp.getFormula()).arg(attemptCount));
+    }
     return nullptr;
   }
 
@@ -1261,7 +1256,8 @@ Xtal* XtalOpt::generateEvolvedXtal(Xtal* preselectedXtal)
           xtal = XtalOptGenetic::crossover(xtal1, xtal2, this->compList(), this->eleScaledRadii(),
                                            crossoverCuts, getCrossMinimumContribution(),
                                            percent1, percent2,
-                                           getMinAtoms(), getMaxAtoms(), getVcSearch(), isVerbose(),
+                                           getMinAtoms(), getMaxAtoms(), this->eleFractions(),
+                                           getVcSearch(), isVerbose(),
                                            getUsingScaledIAD(), getUsingCustomIAD(),
                                            &this->pairCustomDistances());
 
@@ -1387,7 +1383,8 @@ Xtal* XtalOpt::generateEvolvedXtal(Xtal* preselectedXtal)
         }
         case OP_Permucomp: {
           xtal = XtalOptGenetic::permucomp(selectedXtal, this->compList()[0], this->eleScaledRadii(),
-                                           getMinAtoms(), getMaxAtoms(), isVerbose(),
+                                           getMinAtoms(), getMaxAtoms(), this->eleFractions(),
+                                           isVerbose(),
                                            getUsingScaledIAD(), getUsingCustomIAD(),
                                            &this->pairCustomDistances());
           if (!xtal)
@@ -1837,6 +1834,10 @@ Structure* XtalOpt::replaceWithRandom(Structure* s, const QString& reason)
     // Randomly generated xtals do not have parent structures
     oldXtal->setParentStructure(nullptr);
     oldXtal->clear();
+    // Drop what belonged to the old atoms
+    oldXtal->clearPreoptBonding();
+    oldXtal->setFixCount(0);
+    oldXtal->structureChanged();
     oldXtal->setCellInfo(xtal->unitCell().cellMatrix());
     oldXtal->resetEnergy();
     oldXtal->resetEnthalpy();
@@ -1902,6 +1903,10 @@ Structure* XtalOpt::replaceWithOffspring(Structure* s, const QString& reason)
     QWriteLocker locker1(&oldXtal->lock());
     QWriteLocker locker2(&xtal->lock());
     oldXtal->clear();
+    // Drop what belonged to the old atoms
+    oldXtal->clearPreoptBonding();
+    oldXtal->setFixCount(0);
+    oldXtal->structureChanged();
     oldXtal->setCellInfo(xtal->unitCell().cellMatrix());
     oldXtal->resetEnergy();
     oldXtal->resetEnthalpy();
@@ -2144,12 +2149,13 @@ bool XtalOpt::checkLattice(Xtal* xtal)
       (beta == 0.0 && (Common::lt(xtal->getBeta(), getBetaMin(), LATT_ANG_COMP_TOL) ||
                  Common::gt(xtal->getBeta(), getBetaMax(), LATT_ANG_COMP_TOL))) ||
       (gamma == 0.0 && (Common::lt(xtal->getGamma(), getGammaMin(), LATT_ANG_COMP_TOL) ||
-                  Common::gt(xtal->getGamma(), getGammaMax(), LATT_ANG_COMP_TOL)))) {
+                        Common::gt(xtal->getGamma(), getGammaMax(), LATT_ANG_COMP_TOL)))) {
     QString out0 = QString("Discarding structure %1: bad lattice").arg(xtal->getTag());
-    if (isVerbose()) {
+    if (Common::debugOutputEnabled()) {
+    // Build the detailed text only when it is actually shown.
       out0 += QString("\n       A:    %1  %2  %3\n       B:    %4  %5  %6"
                       "\n       C:    %7  %8  %9\n   Alpha:    %10  %11  %12"
-                      "\n    Beta:    %13  %14  %15\n   Gamma:    %16  %17  %18\n")
+                      "\n    Beta:    %13  %14  %15\n   Gamma:    %16  %17  %18\n\n")
               .arg(getAMin(),12,'f').arg(xtal->getA(),12,'f').arg(getAMax(),12,'f')
               .arg(getBMin(),12,'f').arg(xtal->getB(),12,'f').arg(getBMax(),12,'f')
               .arg(getCMin(),12,'f').arg(xtal->getC(),12,'f').arg(getCMax(),12,'f')
@@ -2166,9 +2172,10 @@ bool XtalOpt::checkLattice(Xtal* xtal)
   const double determinant = xtal->unitCell().cellMatrix().determinant();
   if (!GS_ISFINITE(determinant) || determinant <= ZERO08) {
     QString out0 =
-       QString("Discarding structure %1: determinant of unit cell zero, negative, or non-finite")
-       .arg(xtal->getTag());
-    if (isVerbose()) {
+      QString("Discarding structure %1: determinant of unit cell zero, negative, or non-finite")
+      .arg(xtal->getTag());
+    if (Common::debugOutputEnabled()) {
+    // Build the detailed text only when it is actually shown.
       out0 += QString("\n");
       for (int i = 0; i < 3; i++) {
         for (int j = 0; j < 3; j++)
@@ -2176,6 +2183,7 @@ bool XtalOpt::checkLattice(Xtal* xtal)
                       .arg(xtal->unitCell().cellMatrix()(i,j),12,'f',6);
         out0 += QString("\n");
       }
+      out0 += QString("\n");
     }
     Common::debug(out0);
     return false;
@@ -2720,8 +2728,6 @@ void XtalOpt::warnVolumeLimitConflicts()
                         .arg(suggestedVolumePerAtom, 0, 'f', 3));
     }
   }
-  // Just a separator!
-  Common::message("\n");
 }
 
 CellComp XtalOpt::getMinimalComposition()

@@ -16,21 +16,29 @@
 #define COMMON_QT_COMPAT_GUI_H
 
 #include <QtGlobal>
-#include <QGuiApplication>
+#include <QCoreApplication>
 #include <QMouseEvent>
 #include <QPoint>
-#include <QRect>
-#include <QScreen>
 
 // GUI Qt compatibility helpers.
 namespace QtCompat {
 
-// Return the primary screen geometry.
-inline QRect primaryScreenAvailableGeometry()
+// Settings made before the GUI application is created.
+inline void setGuiApplicationAttributes()
 {
-  if (QScreen* scr = QGuiApplication::primaryScreen())
-    return scr->availableGeometry();
-  return QRect(0, 0, 1024, 768);
+  // Scale the GUI on high-DPI screens: Qt6 does this by default but
+  //   Qt5 (5.6 and later) needs it set here.
+#if QT_VERSION >= QT_VERSION_CHECK(5, 6, 0) && QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
+  QCoreApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
+  QCoreApplication::setAttribute(Qt::AA_UseHighDpiPixmaps);
+#endif
+
+  // Draw all dialogs with Qt itself, not as native platform dialogs.
+  //   (The setting exists from Qt 5.7; earlier versions have no native
+  //   message boxes.)
+#if QT_VERSION >= QT_VERSION_CHECK(5, 7, 0)
+  QCoreApplication::setAttribute(Qt::AA_DontUseNativeDialogs);
+#endif
 }
 
 // Return the local mouse position.

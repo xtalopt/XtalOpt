@@ -20,15 +20,18 @@
 #include <generatexrd/gui/xrd_plot.h>
 #include <common/output.h>
 
-#include <QCloseEvent>
 #include <QDir>
 #include <QFile>
 #include <QFileDialog>
 #include <QImage>
+#include <QIODevice>
 #include <QMessageBox>
 #include <QPainter>
+#include <QPoint>
 #include <QPushButton>
+#include <QRegion>
 #include <QTextStream>
+#include <QWidget>
 
 namespace GenerateXrd {
 namespace {
@@ -71,6 +74,9 @@ XrdViewDialog::XrdViewDialog(QWidget* parent)
   connect(ui->saveDataButton, &QPushButton::clicked, this, &XrdViewDialog::saveData);
   connect(ui->saveImageButton, &QPushButton::clicked, this, &XrdViewDialog::saveImage);
   connect(ui->closeButton, &QPushButton::clicked, this, &XrdViewDialog::close);
+
+  // Open at the size the contents need.
+  adjustSize();
 }
 
 XrdViewDialog::~XrdViewDialog() = default;
@@ -149,8 +155,7 @@ void XrdViewDialog::saveImage() const
   QString filename = QFileDialog::getSaveFileName(
     const_cast<XrdViewDialog*>(this), tr("Save XRD View"),
     QDir(defaultSaveDir()).filePath(defaultName),
-    tr("PNG Image (*.png);;JPEG Image (*.jpg);;BMP Image (*.bmp)"),
-    nullptr, QFileDialog::DontUseNativeDialog);
+    tr("PNG Image (*.png);;JPEG Image (*.jpg);;BMP Image (*.bmp)"));
   if (filename.isEmpty())
     return;
 
@@ -183,8 +188,7 @@ void XrdViewDialog::saveData() const
   QString filename = QFileDialog::getSaveFileName(
     const_cast<XrdViewDialog*>(this), tr("Save XRD Data"),
     QDir(defaultSaveDir()).filePath(defaultName),
-    tr("Data files (*.dat);;Text files (*.txt)"),
-    nullptr, QFileDialog::DontUseNativeDialog);
+    tr("Data files (*.dat);;Text files (*.txt)"));
   if (filename.isEmpty())
     return;
 

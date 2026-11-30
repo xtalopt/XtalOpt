@@ -14,9 +14,16 @@
 
 #include "xtalopt_plot.h"
 
-#include <QApplication>
+#include <QBrush>
+#include <QColor>
+#include <QEvent>
+#include <QKeyEvent>
 #include <QMouseEvent>
+#include <QPen>
+#include <QPointF>
 #include <QResizeEvent>
+#include <QSize>
+#include <QWidget>
 
 #include <qwt_plot_canvas.h>
 #include <qwt_scale_map.h>
@@ -25,6 +32,9 @@
 #include <common/output.h>
 #include <common/constants.h>
 #include <common/makeunique.h>
+
+#include <utility>
+#include <vector>
 
 namespace XtalOpt {
 

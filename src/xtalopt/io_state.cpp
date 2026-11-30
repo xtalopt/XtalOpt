@@ -32,7 +32,6 @@
 #include <xtalopt/structures/xtal.h>
 
 #include <atoms/eleminfo.h>
-#include <common/constants.h>
 #include <common/timing.h>
 #include <common/fileutils.h>
 #include <search/structure.h>
@@ -47,10 +46,11 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QIODevice>
+#include <QMetaObject>
 #include <QReadWriteLock>
 #include <QSettings>
 #include <QTemporaryFile>
-#include <QTextStream>
 #include <QVariant>
 #include <QHash>
 #include <QList>
@@ -58,8 +58,6 @@
 #include <QThread>
 
 #include <algorithm>
-
-#include <map>
 
 using namespace Search;
 
@@ -410,8 +408,11 @@ bool readStateInputGroup(QSettings& settings, XtalOpt& xtalopt, bool fullState)
   }
 
   // 2. Recompute all derived data from the raw single-line scalar inputs.
-  //    A state load is forgiving: validateSettings resets bad values later.
-  xtalopt.rebuildDerivedSettings();
+  if (!xtalopt.rebuildDerivedSettings()) {
+    settings.endGroup();
+    Common::error("Invalid composition-related entries in the state file.");
+    return false;
+  }
 
   // Exit requests are special: never reuse them when loading the state.
   xtalopt.setSoftExit(false);
@@ -1872,8 +1873,6 @@ bool XtalOpt::readStateFile(const QString& filename, bool fullState,
     Common::warning("Saved custom IAD settings are incomplete. "
                     "Resetting to scaled interatomic distances.");
   }
-
-  warnVolumeLimitConflicts();
 
   // In resume, we always assume that the work directory is the state file's
   //   directory, regardless of what was stored in the state file. We do this

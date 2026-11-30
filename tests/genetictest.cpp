@@ -29,6 +29,7 @@
 #include <memory>
 
 using ::XtalOpt::CellComp;
+using ::XtalOpt::EleFraction;
 using ::XtalOpt::EleScaledRadii;
 using ::XtalOpt::Xtal;
 using ::XtalOpt::XtalOptGenetic;
@@ -316,7 +317,7 @@ void GeneticTest::crossover()
     XtalOptGenetic::crossover(&xtal1, &xtal2, compa, elrad,
                               /*numCuts=*/1, /*minContribution=*/0.25,
                               percent1, percent2,
-                              /*minatoms=*/2, /*maxatoms=*/20,
+                              /*minatoms=*/2, /*maxatoms=*/20, EleFraction(),
                               /*isVcSearch=*/false, /*verbose=*/false));
 
   QVERIFY(result != nullptr);

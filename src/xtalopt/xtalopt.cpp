@@ -25,7 +25,6 @@
 #include <common/output.h>
 #include <common/timing.h>
 #include <common/vector.h>
-#include <common/compatibility/platform_compat.h>
 #include <atoms/eleminfo.h>
 #include <search/optimizer.h>
 #include <search/queuemanager.h>
@@ -36,18 +35,19 @@
 #include <search/queueinterfaces/batch.h>
 #include <search/ssh/sshmanager.h>
 
+#include <QChar>
 #include <QCoreApplication>
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
-#include <QPointer>
+#include <QIODevice>
+#include <QMetaObject>
 #include <QSettings>
 #include <QThread>
 #include <QThreadPool>
 #include <QTimer>
 
-#include <functional>
 #include <limits>
 #include <vector>
 
@@ -629,6 +629,9 @@ bool XtalOpt::runSearch(const QString& stateFile, bool* onlyMainStateWasLoaded)
         !checkOptimizerAndQueue(restoring ? "resume" : "start", &startupError) &&
         startupError.isEmpty())
       startupError = tr("The optimizer or queue is not ready.");
+
+    if (startupError.isEmpty())
+      warnVolumeLimitConflicts();
 
     if (startupError.isEmpty() && !restoring) {
       InitialGenerationPlan plan;

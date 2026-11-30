@@ -21,15 +21,16 @@
 #include <atoms/geometry.h>
 
 #include <QByteArray>
+#include <QLatin1String>
+#include <QXmlStreamAttributes>
 #include <QXmlStreamReader>
 #include <QXmlStreamWriter>
 
 #include <common/compatibility/qt_compat.h>
 
 #include <bitset>
-#include <iostream>
+#include <iterator>
 #include <sstream>
-#include <streambuf>
 
 namespace Atoms {
 

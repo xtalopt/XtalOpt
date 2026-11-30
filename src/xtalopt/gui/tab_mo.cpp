@@ -18,15 +18,13 @@
 #include <xtalopt/gui/dialog.h>
 #include <xtalopt/xtalopt.h>
 
-#include <QAbstractItemView>
 #include <QComboBox>
 #include <QDoubleSpinBox>
-#include <QFileDialog>
-#include <QMessageBox>
 #include <QReadWriteLock>
 #include <QTableWidget>
+#include <QTableWidgetItem>
+#include <QWriteLocker>
 
-#include <QInputDialog>
 #include <QHeaderView>
 
 using namespace std;
@@ -38,14 +36,17 @@ TabMo::TabMo(Search::AbstractDialog* parent, XtalOpt* p)
 {
   ui.setupUi(m_tab_widget);
 
+  // Make the check box as tall as the first row of the objectives, so the
+  //   rows and tables of the two groups line up.
+  ui.cb_redo_constraints->setMinimumHeight(
+    qMax(ui.combo_type->sizeHint().height(), ui.sb_weight->sizeHint().height()));
+
   // Setup objective table header sizes
   ui.gridLayout_2->setColumnStretch(0, 3);
   ui.gridLayout_2->setColumnStretch(1, 2);
-  ui.table_objectives->setColumnWidth(0, 120);
-  ui.table_objectives->setColumnWidth(2, 190);
-  ui.table_objectives->setColumnWidth(3, 80);
+  ui.table_objectives->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
   ui.table_objectives->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Stretch);
-  ui.table_constraints->setColumnWidth(1, 190);
+  ui.table_constraints->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
   ui.table_constraints->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Stretch);
   const int filtrationIndex = ui.combo_type->findText("Filtration");
   if (filtrationIndex >= 0)

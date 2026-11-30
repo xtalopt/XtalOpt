@@ -24,19 +24,27 @@
 #include <atoms/formats/formats.h>
 #include <atoms/geometry.h>
 
+#include <QByteArray>
 #include <QCheckBox>
-#include <QCloseEvent>
 #include <QDoubleSpinBox>
 #include <QFile>
 #include <QFileDialog>
 #include <QDir>
+#include <QFont>
 #include <QFontMetrics>
 #include <QImage>
 #include <QLabel>
 #include <QMessageBox>
 #include <QMouseEvent>
 #include <QPainter>
+#include <QPaintEvent>
+#include <QPen>
+#include <QPointF>
 #include <QPushButton>
+#include <QRadialGradient>
+#include <QRect>
+#include <QRegion>
+#include <QWheelEvent>
 
 #include <algorithm>
 #include <array>
@@ -551,6 +559,9 @@ StructureViewDialog::StructureViewDialog(QWidget* parent)
   connect(ui->saveDataButton, &QPushButton::clicked, this, &StructureViewDialog::saveData);
   connect(ui->saveImageButton, &QPushButton::clicked, this, &StructureViewDialog::saveImage);
   connect(ui->closeButton, &QPushButton::clicked, this, &StructureViewDialog::close);
+
+  // Open at the size the contents need.
+  adjustSize();
 }
 
 void StructureViewDialog::displayStructure(const Geometry& structure, const QString& label)
@@ -632,8 +643,7 @@ void StructureViewDialog::saveImage() const
   QString filename = QFileDialog::getSaveFileName(
     const_cast<StructureViewDialog*>(this), tr("Save Structure View"),
     QDir(defaultSaveDir()).filePath(defaultName),
-    tr("PNG Image (*.png);;JPEG Image (*.jpg);;BMP Image (*.bmp)"),
-    nullptr, QFileDialog::DontUseNativeDialog);
+    tr("PNG Image (*.png);;JPEG Image (*.jpg);;BMP Image (*.bmp)"));
   if (filename.isEmpty())
     return;
 
@@ -667,7 +677,7 @@ void StructureViewDialog::saveData() const
     const_cast<StructureViewDialog*>(this), tr("Save Structure Data"),
     QDir(defaultSaveDir()).filePath(defaultName),
     poscarFilter + ";;" + cifFilter + ";;" + cmlFilter + ";;" + xyzFilter + ";;" + mtpFilter,
-    &selectedFilter, QFileDialog::DontUseNativeDialog);
+    &selectedFilter);
   if (filename.isEmpty())
     return;
 

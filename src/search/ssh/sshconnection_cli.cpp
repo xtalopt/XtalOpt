@@ -17,7 +17,6 @@
 #include <search/ssh/sshconnection_cli.h>
 
 #include <common/fileutils.h>
-#include <common/constants.h>
 #include <common/output.h>
 #include <search/ssh/sshmanager_cli.h>
 

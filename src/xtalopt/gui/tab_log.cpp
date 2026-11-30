@@ -22,9 +22,11 @@
 #include <QFile>
 #include <QFileDialog>
 #include <QDir>
+#include <QIODevice>
 #include <QMessageBox>
 #include <QReadWriteLock>
 #include <QTextStream>
+#include <QWriteLocker>
 
 using namespace std;
 
@@ -90,8 +92,7 @@ void TabLog::saveLog()
   const QString filename = QFileDialog::getSaveFileName(m_dialog, tr("Save Log"),
                                  QDir(Settings::recentLookupDirectory("log", QDir::homePath()))
                                       .filePath("xtalopt.log"),
-                                 tr("Log files (*.log *.txt);;All files (*.*)"),
-                                 nullptr, QFileDialog::DontUseNativeDialog);
+                                 tr("Log files (*.log *.txt);;All files (*.*)"));
   if (filename.isEmpty())
     return;
 

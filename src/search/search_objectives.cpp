@@ -28,12 +28,13 @@
 #include <QFile>
 #include <QHash>
 #include <QElapsedTimer>
+#include <QIODevice>
 #include <QObject>
 #include <QStringList>
 #include <QTextStream>
 #include <QThread>
+#include <QWriteLocker>
 
-#include <cmath>
 #include <climits>
 #include <limits>
 #include <string>

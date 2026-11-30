@@ -16,35 +16,37 @@ endmacro()
 # The _dep_destination is the destination for the qxcb dependencies.
 macro(InstallQXcbPlatform _destination _dep_destination)
 
+  # Find the plugin again on every configure; an older build may have saved another path.
+  unset(_qxcb_loc CACHE)
+
+  # Prefer the release file; LOCATION gives the file of any other configuration.
   if(TARGET "Qt${QT_VERSION_MAJOR}::QXcbIntegrationPlugin")
     get_target_property(_qxcb_loc Qt${QT_VERSION_MAJOR}::QXcbIntegrationPlugin IMPORTED_LOCATION_RELEASE)
     if(NOT _qxcb_loc)
-      get_target_property(_qxcb_loc Qt${QT_VERSION_MAJOR}::QXcbIntegrationPlugin IMPORTED_LOCATION)
-    endif()
-    if(NOT _qxcb_loc)
-      get_target_property(_qxcb_loc Qt${QT_VERSION_MAJOR}::QXcbIntegrationPlugin IMPORTED_LOCATION_DEBUG)
+      get_target_property(_qxcb_loc Qt${QT_VERSION_MAJOR}::QXcbIntegrationPlugin LOCATION)
     endif()
   endif()
 
   if(NOT EXISTS "${_qxcb_loc}")
-    # Look beside QtCore, then in common system and multiarch plugin paths.
+    # Look in this Qt version's plugin folders only (never another major version):
+    #   the folder Qt6 reports, then beside QtCore, then the usual system paths.
     get_target_property(_qtcore_loc Qt${QT_VERSION_MAJOR}::Core IMPORTED_LOCATION_RELEASE)
     if(NOT _qtcore_loc)
-      get_target_property(_qtcore_loc Qt${QT_VERSION_MAJOR}::Core IMPORTED_LOCATION)
-    endif()
-    if(NOT _qtcore_loc)
-      get_target_property(_qtcore_loc Qt${QT_VERSION_MAJOR}::Core IMPORTED_LOCATION_DEBUG)
+      get_target_property(_qtcore_loc Qt${QT_VERSION_MAJOR}::Core LOCATION)
     endif()
     get_filename_component(_qtcore_path "${_qtcore_loc}" DIRECTORY)
+    set(_qxcb_paths "/usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}/qt${QT_VERSION_MAJOR}/plugins/platforms"
+                    "/usr/lib/qt${QT_VERSION_MAJOR}/plugins/platforms")
+    # Some systems (eg Arch) keep Qt5 in a folder without a version number.
+    if(QT_VERSION_MAJOR EQUAL 5)
+      list(APPEND _qxcb_paths "/usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}/qt/plugins/platforms"
+                              "/usr/lib/qt/plugins/platforms")
+    endif()
     find_file(_qxcb_loc "libqxcb.so"
-              HINTS "${_qtcore_path}/../plugins/platforms"
-              PATHS "/usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}/qt/plugins/platforms"
-                    "/usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}/qt5/plugins/platforms"
-                    "/usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}/qt6/plugins/platforms"
-                    "/usr/lib/qt/plugins/platforms"
-                    "/usr/lib/qt5/plugins/platforms"
-                    "/usr/lib/qt6/plugins/platforms")
-    # Feel free to append paths to the above if more paths are needed.
+              HINTS "${QT${QT_VERSION_MAJOR}_INSTALL_PREFIX}/${QT${QT_VERSION_MAJOR}_INSTALL_PLUGINS}/platforms"
+                    "${_qtcore_path}/../plugins/platforms"
+                    "${_qtcore_path}/qt${QT_VERSION_MAJOR}/plugins/platforms"
+              PATHS ${_qxcb_paths})
   endif()
 
   if(EXISTS "${_qxcb_loc}")

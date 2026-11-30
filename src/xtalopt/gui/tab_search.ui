@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ui version="4.0">
- <class>Tab_Opt</class>
- <widget class="QWidget" name="Tab_Opt">
+ <class>Tab_Search</class>
+ <widget class="QWidget" name="Tab_Search">
   <property name="geometry">
    <rect>
     <x>0</x>
@@ -9,11 +9,6 @@
     <width>900</width>
     <height>620</height>
    </rect>
-  </property>
-  <property name="font">
-   <font>
-    <pointsize>11</pointsize>
-   </font>
   </property>
   <property name="windowTitle">
    <string>Form</string>
@@ -40,11 +35,6 @@
            <verstretch>0</verstretch>
           </sizepolicy>
          </property>
-         <property name="font">
-          <font>
-           <pointsize>11</pointsize>
-          </font>
-         </property>
          <property name="title">
           <string>Search Parameters</string>
          </property>
@@ -52,27 +42,10 @@
           <item row="11" column="1">
            <widget class="QSpinBox" name="spin_contStructs">
             <property name="sizePolicy">
-             <sizepolicy hsizetype="Minimum" vsizetype="Fixed">
+             <sizepolicy hsizetype="Maximum" vsizetype="Fixed">
               <horstretch>0</horstretch>
               <verstretch>0</verstretch>
              </sizepolicy>
-            </property>
-            <property name="minimumSize">
-             <size>
-              <width>0</width>
-              <height>25</height>
-             </size>
-            </property>
-            <property name="maximumSize">
-             <size>
-              <width>90</width>
-              <height>16777215</height>
-             </size>
-            </property>
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
             </property>
             <property name="toolTip">
              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Number of structures to be kept &amp;quot;in progress&amp;quot; after the initial generation.&lt;/p&gt;&lt;p&gt;This should depend on the resources available. If a running job limit is set below,&lt;/p&gt;&lt;p&gt;[running job limit] + 1&lt;/p&gt;&lt;p&gt;is a good value here.&lt;/p&gt;&lt;p&gt;Default: 15&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
@@ -85,27 +58,10 @@
           <item row="7" column="1">
            <widget class="QSpinBox" name="spin_numInitial">
             <property name="sizePolicy">
-             <sizepolicy hsizetype="Minimum" vsizetype="Fixed">
+             <sizepolicy hsizetype="Maximum" vsizetype="Fixed">
               <horstretch>0</horstretch>
               <verstretch>0</verstretch>
              </sizepolicy>
-            </property>
-            <property name="minimumSize">
-             <size>
-              <width>0</width>
-              <height>25</height>
-             </size>
-            </property>
-            <property name="maximumSize">
-             <size>
-              <width>90</width>
-              <height>16777215</height>
-             </size>
-            </property>
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
             </property>
             <property name="toolTip">
              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Number of random initial structures to generate from the input formulas, using the enabled random generation modes.&lt;/p&gt;&lt;p&gt;Default: 20&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
@@ -126,11 +82,6 @@
               <verstretch>0</verstretch>
              </sizepolicy>
             </property>
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
-            </property>
             <property name="text">
              <string>Total number of structures</string>
             </property>
@@ -145,27 +96,10 @@
              <number>1</number>
             </property>
             <property name="sizePolicy">
-             <sizepolicy hsizetype="Minimum" vsizetype="Fixed">
+             <sizepolicy hsizetype="Maximum" vsizetype="Fixed">
               <horstretch>0</horstretch>
               <verstretch>0</verstretch>
              </sizepolicy>
-            </property>
-            <property name="minimumSize">
-             <size>
-              <width>0</width>
-              <height>25</height>
-             </size>
-            </property>
-            <property name="maximumSize">
-             <size>
-              <width>90</width>
-              <height>16777215</height>
-             </size>
-            </property>
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
             </property>
             <property name="toolTip">
              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Number of structures to be considered for genetic operations.&lt;/p&gt;&lt;p&gt;Structures are chosen for genetic operations based on a weighted probability list, which can be determined from either multi-objective scalar fitness function or the Pareto optimization's non-dominated sorting process. The probability, in any case, is calculated based on the structures' distance above convex hull, plus any user-specified objectives.&lt;/p&gt;&lt;p&gt;The number specified here is used to determine how many of the lowest enthalpy structures will have a non-zero probability.&lt;/p&gt;&lt;p&gt;Default: 20&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
@@ -196,17 +130,6 @@
               <verstretch>0</verstretch>
              </sizepolicy>
             </property>
-            <property name="minimumSize">
-             <size>
-              <width>0</width>
-              <height>25</height>
-             </size>
-            </property>
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
-            </property>
             <property name="toolTip">
              <string>Maximum number of simultaneous local optimizations allowed.</string>
             </property>
@@ -228,11 +151,6 @@
               <horstretch>0</horstretch>
               <verstretch>0</verstretch>
              </sizepolicy>
-            </property>
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
             </property>
             <property name="text">
              <string>Random initial structures</string>
@@ -275,11 +193,6 @@
                 <verstretch>0</verstretch>
                </sizepolicy>
               </property>
-              <property name="font">
-               <font>
-                <pointsize>11</pointsize>
-               </font>
-              </property>
               <property name="focusPolicy">
                <enum>Qt::StrongFocus</enum>
               </property>
@@ -312,27 +225,10 @@
              <number>1</number>
             </property>
             <property name="sizePolicy">
-             <sizepolicy hsizetype="Minimum" vsizetype="Fixed">
+             <sizepolicy hsizetype="Maximum" vsizetype="Fixed">
               <horstretch>0</horstretch>
               <verstretch>0</verstretch>
              </sizepolicy>
-            </property>
-            <property name="minimumSize">
-             <size>
-              <width>0</width>
-              <height>25</height>
-             </size>
-            </property>
-            <property name="maximumSize">
-             <size>
-              <width>90</width>
-              <height>16777215</height>
-             </size>
-            </property>
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
             </property>
             <property name="toolTip">
              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;The maximum number of structures generated in the search.&lt;/p&gt;&lt;p&gt;Default: 100&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
@@ -353,11 +249,6 @@
               <verstretch>0</verstretch>
              </sizepolicy>
             </property>
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
-            </property>
             <property name="text">
              <string>Parents pool size</string>
             </property>
@@ -377,11 +268,6 @@
               <verstretch>0</verstretch>
              </sizepolicy>
             </property>
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
-            </property>
             <property name="toolTip">
              <string>Check this box to set a limit on the number of jobs that are submitted for a local optimization at any given time.</string>
             </property>
@@ -397,17 +283,6 @@
               <horstretch>0</horstretch>
               <verstretch>0</verstretch>
              </sizepolicy>
-            </property>
-            <property name="minimumSize">
-             <size>
-              <width>0</width>
-              <height>25</height>
-             </size>
-            </property>
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
             </property>
             <property name="toolTip">
              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Take an action for failed local optimizations after this many failures.&lt;/p&gt;&lt;p&gt;Default: 1&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
@@ -431,11 +306,6 @@
           </item>
           <item row="0" column="1">
            <widget class="QComboBox" name="combo_optType">
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
-            </property>
             <property name="focusPolicy">
              <enum>Qt::StrongFocus</enum>
             </property>
@@ -461,17 +331,6 @@
               <horstretch>0</horstretch>
               <verstretch>0</verstretch>
              </sizepolicy>
-            </property>
-            <property name="minimumSize">
-             <size>
-              <width>0</width>
-              <height>25</height>
-             </size>
-            </property>
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
             </property>
             <property name="toolTip">
              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Perform one of the indicated tasks for a structure that fail more than the specified number of times.&lt;/p&gt;&lt;p&gt;Default: fail the structure&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
@@ -506,11 +365,6 @@
           </item>
           <item row="0" column="0">
            <widget class="QLabel" name="label_selectionPolicy">
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
-            </property>
             <property name="text">
              <string>Optimization type</string>
             </property>
@@ -523,11 +377,6 @@
               <horstretch>0</horstretch>
               <verstretch>0</verstretch>
              </sizepolicy>
-            </property>
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
             </property>
             <property name="text">
              <string notr="true">Continuous structures</string>
@@ -542,11 +391,6 @@
           </item>
           <item row="2" column="0">
            <widget class="QLabel" name="label_objectivePrecision">
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
-            </property>
             <property name="text">
              <string>Objective precision</string>
             </property>
@@ -554,17 +398,6 @@
           </item>
           <item row="2" column="1">
            <widget class="QSpinBox" name="sb_prec">
-            <property name="minimumSize">
-             <size>
-              <width>65</width>
-              <height>25</height>
-             </size>
-            </property>
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
-            </property>
             <property name="focusPolicy">
              <enum>Qt::StrongFocus</enum>
             </property>
@@ -600,11 +433,6 @@
            <verstretch>1</verstretch>
           </sizepolicy>
          </property>
-         <property name="font">
-          <font>
-           <pointsize>11</pointsize>
-          </font>
-         </property>
          <property name="title">
           <string>Initial Seed Structures</string>
          </property>
@@ -619,11 +447,6 @@
                 <verstretch>0</verstretch>
                </sizepolicy>
               </property>
-              <property name="font">
-               <font>
-                <pointsize>11</pointsize>
-               </font>
-              </property>
               <property name="text">
                <string>Add</string>
               </property>
@@ -636,11 +459,6 @@
                 <horstretch>0</horstretch>
                 <verstretch>0</verstretch>
                </sizepolicy>
-              </property>
-              <property name="font">
-               <font>
-                <pointsize>11</pointsize>
-               </font>
               </property>
               <property name="text">
                <string>Remove</string>
@@ -656,11 +474,6 @@
               <horstretch>0</horstretch>
               <verstretch>1</verstretch>
              </sizepolicy>
-            </property>
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
             </property>
             <property name="toolTip">
              <string>Add initial seed structures.
@@ -684,23 +497,12 @@ If the file extension is unknown, XtalOpt will try to identify the format from t
            <verstretch>0</verstretch>
           </sizepolicy>
          </property>
-         <property name="font">
-          <font>
-           <pointsize>11</pointsize>
-          </font>
-         </property>
          <property name="title">
           <string>Relative Weight Of Genetic Operations</string>
          </property>
          <layout class="QGridLayout" name="gridLayout_9">
           <item row="4" column="1">
            <widget class="QSpinBox" name="spin_p_comp">
-            <property name="minimumSize">
-             <size>
-              <width>0</width>
-              <height>25</height>
-             </size>
-            </property>
             <property name="toolTip">
              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Relative weight for chances of using permucomp in producing offspring structures (applies only to the variable-composition search).&lt;/p&gt;&lt;p&gt;The weights specified for all operations will be combined to determine the &amp;quot;percentage chance&amp;quot; of performing each operation:&lt;/p&gt;&lt;p&gt;% = (operation weight) / (sum of weight of operations)&lt;/p&gt;&lt;p&gt;In a variable-composition search the sum includes weights for crossover, stripple, permustrain, permutomic, and permucomp; otherwise the permutomic and permucomp are ignored (with their chances being set to 0 internally).&lt;/p&gt;&lt;p&gt;&lt;br/&gt;Default: 10&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
@@ -714,11 +516,6 @@ If the file extension is unknown, XtalOpt will try to identify the format from t
           </item>
           <item row="3" column="0">
            <widget class="QLabel" name="label_17">
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
-            </property>
             <property name="text">
              <string>Weight of permutomic</string>
             </property>
@@ -731,17 +528,6 @@ If the file extension is unknown, XtalOpt will try to identify the format from t
               <horstretch>0</horstretch>
               <verstretch>0</verstretch>
              </sizepolicy>
-            </property>
-            <property name="minimumSize">
-             <size>
-              <width>0</width>
-              <height>25</height>
-             </size>
-            </property>
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
             </property>
             <property name="toolTip">
              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Relative weight for chances of using stripple in producing offspring structures.&lt;/p&gt;&lt;p&gt;The weights specified for all operations will be combined to determine the &amp;quot;percentage chance&amp;quot; of performing each operation:&lt;/p&gt;&lt;p&gt;% = (operation weight) / (sum of weight of operations)&lt;/p&gt;&lt;p&gt;In a variable-composition search the sum includes weights for crossover, stripple, permustrain, permutomic, and permucomp; otherwise the permutomic and permucomp are ignored (with their chances being set to 0 internally).&lt;/p&gt;&lt;p&gt;&lt;br/&gt;Default: 20&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
@@ -769,17 +555,6 @@ If the file extension is unknown, XtalOpt will try to identify the format from t
               <verstretch>0</verstretch>
              </sizepolicy>
             </property>
-            <property name="minimumSize">
-             <size>
-              <width>0</width>
-              <height>25</height>
-             </size>
-            </property>
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
-            </property>
             <property name="toolTip">
              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Relative weight for chances of using permustrain in producing offspring structures.&lt;/p&gt;&lt;p&gt;The weights specified for all operations will be combined to determine the &amp;quot;percentage chance&amp;quot; of performing each operation:&lt;/p&gt;&lt;p&gt;% = (operation weight) / (sum of weight of operations)&lt;/p&gt;&lt;p&gt;In a variable-composition search the sum includes weights for crossover, stripple, permustrain, permutomic, and permucomp; otherwise the permutomic and permucomp are ignored (with their chances being set to 0 internally).&lt;/p&gt;&lt;p&gt;&lt;br/&gt;Default: 20&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
@@ -798,11 +573,6 @@ If the file extension is unknown, XtalOpt will try to identify the format from t
               <horstretch>0</horstretch>
               <verstretch>0</verstretch>
              </sizepolicy>
-            </property>
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
             </property>
             <property name="text">
              <string>Weight of stripple</string>
@@ -823,11 +593,6 @@ If the file extension is unknown, XtalOpt will try to identify the format from t
               <verstretch>0</verstretch>
              </sizepolicy>
             </property>
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
-            </property>
             <property name="text">
              <string>Weight of permustrain</string>
             </property>
@@ -847,11 +612,6 @@ If the file extension is unknown, XtalOpt will try to identify the format from t
               <verstretch>0</verstretch>
              </sizepolicy>
             </property>
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
-            </property>
             <property name="text">
              <string>Weight of crossover</string>
             </property>
@@ -865,17 +625,6 @@ If the file extension is unknown, XtalOpt will try to identify the format from t
           </item>
           <item row="3" column="1">
            <widget class="QSpinBox" name="spin_p_atom">
-            <property name="minimumSize">
-             <size>
-              <width>0</width>
-              <height>25</height>
-             </size>
-            </property>
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
-            </property>
             <property name="toolTip">
              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Relative weight for chances of using permutomic in producing offspring structures (applies only to the variable-composition search).&lt;/p&gt;&lt;p&gt;The weights specified for all operations will be combined to determine the &amp;quot;percentage chance&amp;quot; of performing each operation:&lt;/p&gt;&lt;p&gt;% = (operation weight) / (sum of weight of operations)&lt;/p&gt;&lt;p&gt;In a variable-composition search the sum includes weights for crossover, stripple, permustrain, permutomic, and permucomp; otherwise the permutomic and permucomp are ignored (with their chances being set to 0 internally).&lt;/p&gt;&lt;p&gt;&lt;br/&gt;Default: 20&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
@@ -894,17 +643,6 @@ If the file extension is unknown, XtalOpt will try to identify the format from t
               <horstretch>0</horstretch>
               <verstretch>0</verstretch>
              </sizepolicy>
-            </property>
-            <property name="minimumSize">
-             <size>
-              <width>0</width>
-              <height>25</height>
-             </size>
-            </property>
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
             </property>
             <property name="toolTip">
              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Relative weight for chances of using crossover in producing offspring structures.&lt;/p&gt;&lt;p&gt;The weights specified for all operations will be combined to determine the &amp;quot;percentage chance&amp;quot; of performing each operation:&lt;/p&gt;&lt;p&gt;% = (operation weight) / (sum of weight of operations)&lt;/p&gt;&lt;p&gt;In a variable-composition search the sum includes weights for crossover, stripple, permustrain, permutomic, and permucomp; otherwise the permutomic and permucomp are ignored (with their chances being set to 0 internally).&lt;/p&gt;&lt;p&gt;&lt;br/&gt;Default: 20&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
@@ -928,11 +666,6 @@ If the file extension is unknown, XtalOpt will try to identify the format from t
            <verstretch>1</verstretch>
           </sizepolicy>
          </property>
-         <property name="font">
-          <font>
-           <pointsize>11</pointsize>
-          </font>
-         </property>
          <property name="title">
           <string>Genetic Operations Settings</string>
          </property>
@@ -944,17 +677,6 @@ If the file extension is unknown, XtalOpt will try to identify the format from t
               <horstretch>0</horstretch>
               <verstretch>0</verstretch>
              </sizepolicy>
-            </property>
-            <property name="minimumSize">
-             <size>
-              <width>0</width>
-              <height>25</height>
-             </size>
-            </property>
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
             </property>
             <property name="toolTip">
              <string>Maximum standard deviation for the random elements in the strain matrix.
@@ -979,11 +701,6 @@ Default: 0.5</string>
               <verstretch>0</verstretch>
              </sizepolicy>
             </property>
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
-            </property>
             <property name="text">
              <string>maximum strain stdev</string>
             </property>
@@ -997,17 +714,6 @@ Default: 0.5</string>
           </item>
           <item row="0" column="3" colspan="2">
            <widget class="QSpinBox" name="sb_rand_supercell">
-            <property name="minimumSize">
-             <size>
-              <width>0</width>
-              <height>25</height>
-             </size>
-            </property>
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
-            </property>
             <property name="toolTip">
              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;If given any non-zero percentages, that will be used as the chances of expanding the unit cell generated by any of the genetic operations to a supercell. The supercell size will be chosen randomly by XtalOpt, within the limit allowed by the maximum number of atoms set by the user.&lt;/p&gt;&lt;p&gt;Defalut: 0%&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
@@ -1026,11 +732,6 @@ Default: 0.5</string>
               <horstretch>0</horstretch>
               <verstretch>0</verstretch>
              </sizepolicy>
-            </property>
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
             </property>
             <property name="text">
              <string>amplitude range</string>
@@ -1051,11 +752,6 @@ Default: 0.5</string>
               <verstretch>0</verstretch>
              </sizepolicy>
             </property>
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
-            </property>
             <property name="text">
              <string>number of exchanges</string>
             </property>
@@ -1069,11 +765,6 @@ Default: 0.5</string>
           </item>
           <item row="9" column="0">
            <widget class="QLabel" name="label_20">
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
-            </property>
             <property name="text">
              <string>Stripple:</string>
             </property>
@@ -1081,11 +772,6 @@ Default: 0.5</string>
           </item>
           <item row="6" column="0">
            <widget class="QLabel" name="label_19">
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
-            </property>
             <property name="text">
              <string>Permustrain:</string>
             </property>
@@ -1098,17 +784,6 @@ Default: 0.5</string>
               <horstretch>0</horstretch>
               <verstretch>0</verstretch>
              </sizepolicy>
-            </property>
-            <property name="minimumSize">
-             <size>
-              <width>0</width>
-              <height>25</height>
-             </size>
-            </property>
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
             </property>
             <property name="toolTip">
              <string>Maximum ripple amplitude.
@@ -1133,11 +808,6 @@ Default: 1.0</string>
           </item>
           <item row="0" column="0" colspan="2">
            <widget class="QLabel" name="label_11">
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
-            </property>
             <property name="text">
              <string>Chances of creating a supercell</string>
             </property>
@@ -1165,17 +835,6 @@ Default: 1.0</string>
               <verstretch>0</verstretch>
              </sizepolicy>
             </property>
-            <property name="minimumSize">
-             <size>
-              <width>0</width>
-              <height>25</height>
-             </size>
-            </property>
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
-            </property>
             <property name="toolTip">
              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;This is the smallest contribution a parent may make to the offspring during crossover. This will take effect only for a &amp;quot;single-cut&amp;quot; crossover.&lt;/p&gt;&lt;p&gt;&lt;br/&gt;&lt;/p&gt;&lt;p&gt;Default: 25%&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
@@ -1195,12 +854,6 @@ Default: 1.0</string>
           </item>
           <item row="2" column="3" colspan="2">
            <widget class="QSpinBox" name="sb_ncuts">
-            <property name="minimumSize">
-             <size>
-              <width>0</width>
-              <height>25</height>
-             </size>
-            </property>
             <property name="toolTip">
              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;By default, XtalOpt uses a &amp;quot;single cut&amp;quot; in the parent structures to produce an offspring in the crossover operation. If this value is set to a number greater than 1, crossover operation will use a &amp;quot;multi-cut&amp;quot; division scheme.&lt;/p&gt;&lt;p&gt;For &amp;quot;&lt;span style=&quot; font-weight:700;&quot;&gt;n&amp;gt;1 cuts&lt;/span&gt;&amp;quot;, (1) the &amp;quot;minimum contribution&amp;quot; setting is ignored, and (2) parent cells will be divided into &amp;quot;&lt;span style=&quot; font-weight:700;&quot;&gt;n+1 ribbons&lt;/span&gt;&amp;quot;, and the selection of atoms will be made from &amp;quot;odd&amp;quot; ribbons of parent cell1 (1, 3, 5, ...) and &amp;quot;even&amp;quot; ribbons of parent cell2 (2, 4, 6, ...).&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-weight:700;&quot;&gt;NOTE: an &amp;quot;even&amp;quot; number of cuts will produce an &amp;quot;odd&amp;quot; number of ribbons; hence, an uneven selection of atoms from parent cells!&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
@@ -1222,17 +875,6 @@ Default: 1.0</string>
               <horstretch>0</horstretch>
               <verstretch>0</verstretch>
              </sizepolicy>
-            </property>
-            <property name="minimumSize">
-             <size>
-              <width>0</width>
-              <height>25</height>
-             </size>
-            </property>
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
             </property>
             <property name="toolTip">
              <string>Maximum standard deviation for the random elements in the strain matrix.
@@ -1266,17 +908,6 @@ Default: 0.5</string>
               <verstretch>0</verstretch>
              </sizepolicy>
             </property>
-            <property name="minimumSize">
-             <size>
-              <width>0</width>
-              <height>25</height>
-             </size>
-            </property>
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
-            </property>
             <property name="toolTip">
              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Number of waves in the other non-displaced direction for the ripple operator.&lt;/p&gt;&lt;p&gt;You probably don't want to change this unless using an enormous unit cell.&lt;/p&gt;&lt;p&gt;&lt;br/&gt;Default: 1&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
@@ -1293,11 +924,6 @@ Default: 0.5</string>
               <verstretch>0</verstretch>
              </sizepolicy>
             </property>
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
-            </property>
             <property name="text">
              <string>number of cut points</string>
             </property>
@@ -1311,11 +937,6 @@ Default: 0.5</string>
           </item>
           <item row="2" column="0">
            <widget class="QLabel" name="label_18">
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
-            </property>
             <property name="text">
              <string>Crossover:</string>
             </property>
@@ -1328,17 +949,6 @@ Default: 0.5</string>
               <horstretch>0</horstretch>
               <verstretch>0</verstretch>
              </sizepolicy>
-            </property>
-            <property name="minimumSize">
-             <size>
-              <width>0</width>
-              <height>25</height>
-             </size>
-            </property>
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
             </property>
             <property name="toolTip">
              <string>Number of separate swaps in the permutation operator.
@@ -1364,17 +974,6 @@ Default: 4</string>
               <verstretch>0</verstretch>
              </sizepolicy>
             </property>
-            <property name="minimumSize">
-             <size>
-              <width>0</width>
-              <height>25</height>
-             </size>
-            </property>
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
-            </property>
             <property name="toolTip">
              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Number of waves in one non-displaced direction for the ripple operator.&lt;/p&gt;&lt;p&gt;You probably don't want to change this unless using an enormous unit cell.&lt;/p&gt;&lt;p&gt;&lt;br/&gt;Default: 1&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
@@ -1397,17 +996,6 @@ Default: 4</string>
               <horstretch>0</horstretch>
               <verstretch>0</verstretch>
              </sizepolicy>
-            </property>
-            <property name="minimumSize">
-             <size>
-              <width>0</width>
-              <height>25</height>
-             </size>
-            </property>
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
             </property>
             <property name="toolTip">
              <string>Minimum ripple amplitude.
@@ -1451,17 +1039,6 @@ Default: 0.5</string>
               <verstretch>0</verstretch>
              </sizepolicy>
             </property>
-            <property name="minimumSize">
-             <size>
-              <width>0</width>
-              <height>25</height>
-             </size>
-            </property>
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
-            </property>
             <property name="toolTip">
              <string>Minimum standard deviation for the random elements in the strain matrix.
 
@@ -1491,11 +1068,6 @@ Default: 0.5</string>
               <verstretch>0</verstretch>
              </sizepolicy>
             </property>
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
-            </property>
             <property name="text">
              <string>strain stdev range</string>
             </property>
@@ -1515,11 +1087,6 @@ Default: 0.5</string>
               <verstretch>0</verstretch>
              </sizepolicy>
             </property>
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
-            </property>
             <property name="text">
              <string>waves in axis 2</string>
             </property>
@@ -1538,11 +1105,6 @@ Default: 0.5</string>
               <horstretch>0</horstretch>
               <verstretch>0</verstretch>
              </sizepolicy>
-            </property>
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
             </property>
             <property name="text">
              <string>waves in axis 1</string>
@@ -1589,28 +1151,12 @@ Default: 0.5</string>
            <verstretch>0</verstretch>
           </sizepolicy>
          </property>
-         <property name="font">
-          <font>
-           <pointsize>11</pointsize>
-          </font>
-         </property>
          <property name="title">
           <string>spglib Tolerance</string>
          </property>
          <layout class="QGridLayout" name="gridLayout_5">
           <item row="2" column="0" colspan="2">
            <widget class="QPushButton" name="push_spg_reset">
-            <property name="minimumSize">
-             <size>
-              <width>0</width>
-              <height>25</height>
-             </size>
-            </property>
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
-            </property>
             <property name="toolTip">
              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Reset and redetect the symmetry (space group) of all structures.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
@@ -1626,11 +1172,6 @@ Default: 0.5</string>
               <horstretch>0</horstretch>
               <verstretch>0</verstretch>
              </sizepolicy>
-            </property>
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
             </property>
             <property name="text">
              <string>Tolerance</string>
@@ -1650,17 +1191,6 @@ Default: 0.5</string>
               <horstretch>0</horstretch>
               <verstretch>0</verstretch>
              </sizepolicy>
-            </property>
-            <property name="minimumSize">
-             <size>
-              <width>0</width>
-              <height>25</height>
-             </size>
-            </property>
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
             </property>
             <property name="toolTip">
              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Tolerance used in space group determination performed by sgplib.&lt;/p&gt;&lt;p&gt;Default: 0.01 Å&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
@@ -1690,28 +1220,12 @@ Default: 0.5</string>
            <verstretch>0</verstretch>
           </sizepolicy>
          </property>
-         <property name="font">
-          <font>
-           <pointsize>11</pointsize>
-          </font>
-         </property>
          <property name="title">
           <string>XtalComp Similarity Check</string>
          </property>
          <layout class="QGridLayout" name="gridLayout_4">
           <item row="3" column="0" colspan="2">
            <widget class="QPushButton" name="push_sim_reset">
-            <property name="minimumSize">
-             <size>
-              <width>0</width>
-              <height>25</height>
-             </size>
-            </property>
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
-            </property>
             <property name="toolTip">
              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Re-examine the similarity of all structures (necessary after changing the above parameters).&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
@@ -1727,17 +1241,6 @@ Default: 0.5</string>
               <horstretch>0</horstretch>
               <verstretch>0</verstretch>
              </sizepolicy>
-            </property>
-            <property name="minimumSize">
-             <size>
-              <width>0</width>
-              <height>25</height>
-             </size>
-            </property>
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
             </property>
             <property name="toolTip">
              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Angle tolerance in detecting similarities with XtalComp.&lt;/p&gt;&lt;p&gt;Default: 2.0 °&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
@@ -1767,11 +1270,6 @@ Default: 0.5</string>
               <verstretch>0</verstretch>
              </sizepolicy>
             </property>
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
-            </property>
             <property name="text">
              <string>Angle tolerance</string>
             </property>
@@ -1788,11 +1286,6 @@ Default: 0.5</string>
               <verstretch>0</verstretch>
              </sizepolicy>
             </property>
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
-            </property>
             <property name="text">
              <string>Length tolerance</string>
             </property>
@@ -1808,17 +1301,6 @@ Default: 0.5</string>
               <horstretch>0</horstretch>
               <verstretch>0</verstretch>
              </sizepolicy>
-            </property>
-            <property name="minimumSize">
-             <size>
-              <width>0</width>
-              <height>25</height>
-             </size>
-            </property>
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
             </property>
             <property name="toolTip">
              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Length tolerance in detecting similarities with XtalComp.&lt;/p&gt;&lt;p&gt;Default: 0.1 Å&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
@@ -1848,28 +1330,12 @@ Default: 0.5</string>
            <verstretch>0</verstretch>
           </sizepolicy>
          </property>
-         <property name="font">
-          <font>
-           <pointsize>11</pointsize>
-          </font>
-         </property>
          <property name="title">
           <string>RDF Similarity Check</string>
          </property>
          <layout class="QGridLayout" name="gridLayout_10">
           <item row="3" column="1">
            <widget class="QDoubleSpinBox" name="spin_rdf_sig">
-            <property name="minimumSize">
-             <size>
-              <width>0</width>
-              <height>25</height>
-             </size>
-            </property>
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
-            </property>
             <property name="toolTip">
              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Spread of the gaussian function used to smooth the distribution of bond lengths in RDF vector.&lt;/p&gt;&lt;p&gt;Default: 0.008 Å&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
@@ -1895,17 +1361,6 @@ Default: 0.5</string>
           </item>
           <item row="4" column="1">
            <widget class="QSpinBox" name="spin_rdf_bin">
-            <property name="minimumSize">
-             <size>
-              <width>0</width>
-              <height>25</height>
-             </size>
-            </property>
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
-            </property>
             <property name="toolTip">
              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Number of bins (data points) for which the RDF calculated within the range of [0, cutoff].&lt;/p&gt;&lt;p&gt;Default: 3000&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
@@ -1925,17 +1380,6 @@ Default: 0.5</string>
           </item>
           <item row="1" column="1">
            <widget class="QDoubleSpinBox" name="spin_rdf_tol">
-            <property name="minimumSize">
-             <size>
-              <width>0</width>
-              <height>25</height>
-             </size>
-            </property>
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
-            </property>
             <property name="toolTip">
              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;If specified any non-zero value in the (0,1] range, then XtalOpt uses RDF to filter similar structures out of the parents pool.&lt;/p&gt;&lt;p&gt;Structures are excluded if the dot product of their normalized bond-resolved RDF with any existing structure is greater than this tolerance.&lt;/p&gt;&lt;p&gt;Default: 0.98&lt;/p&gt;&lt;p&gt;Suggested value for similarity check: 0.98&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
@@ -1952,17 +1396,6 @@ Default: 0.5</string>
           </item>
           <item row="2" column="1">
            <widget class="QDoubleSpinBox" name="spin_rdf_cut">
-            <property name="minimumSize">
-             <size>
-              <width>0</width>
-              <height>25</height>
-             </size>
-            </property>
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
-            </property>
             <property name="toolTip">
              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;The cutoff within which bonds are considered in calculating the RDF vector.&lt;/p&gt;&lt;p&gt;Default: 6 Å&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
@@ -1985,17 +1418,6 @@ Default: 0.5</string>
           </item>
           <item row="5" column="0" colspan="2">
            <widget class="QPushButton" name="push_sim_reset_2">
-            <property name="minimumSize">
-             <size>
-              <width>0</width>
-              <height>25</height>
-             </size>
-            </property>
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
-            </property>
             <property name="toolTip">
              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Re-examine the similarity of all structures (necessary after changing the above parameters).&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
@@ -2006,11 +1428,6 @@ Default: 0.5</string>
           </item>
           <item row="2" column="0">
            <widget class="QLabel" name="label_14">
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
-            </property>
             <property name="text">
              <string>Distance cutoff</string>
             </property>
@@ -2018,11 +1435,6 @@ Default: 0.5</string>
           </item>
           <item row="1" column="0">
            <widget class="QLabel" name="label_13">
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
-            </property>
             <property name="text">
              <string>Similarity tolerance</string>
             </property>
@@ -2030,11 +1442,6 @@ Default: 0.5</string>
           </item>
           <item row="3" column="0">
            <widget class="QLabel" name="label_15">
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
-            </property>
             <property name="text">
              <string>Gaussian spread</string>
             </property>
@@ -2042,11 +1449,6 @@ Default: 0.5</string>
           </item>
           <item row="4" column="0">
            <widget class="QLabel" name="label_16">
-            <property name="font">
-             <font>
-              <pointsize>11</pointsize>
-             </font>
-            </property>
             <property name="text">
              <string>Number of bins</string>
             </property>

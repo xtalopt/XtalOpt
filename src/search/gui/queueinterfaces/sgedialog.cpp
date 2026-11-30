@@ -23,12 +23,16 @@
 
 #include "ui_sgedialog.h"
 
+#include <QWidget>
+
 namespace Search {
 
 SgeConfigDialog::SgeConfigDialog(QWidget* parent, SearchBase* o, SgeQueueInterface* p)
   : QDialog(parent), m_search(o), m_sge(p), ui(new Ui::SgeConfigDialog)
 {
   ui->setupUi(this);
+  // Open at the size the contents need.
+  adjustSize();
 }
 
 SgeConfigDialog::~SgeConfigDialog()

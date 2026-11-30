@@ -26,8 +26,10 @@
 
 #include <QDir>
 #include <QFile>
+#include <QFileDevice>
 #include <QFileInfo>
 #include <QHash>
+#include <QIODevice>
 #include <QString>
 #include <QStringList>
 #include <QTextStream>

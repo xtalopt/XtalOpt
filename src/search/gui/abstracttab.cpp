@@ -15,11 +15,11 @@
 #include <search/gui/abstracttab.h>
 
 #include <search/search.h>
-#include <search/structure.h>
 #include <search/gui/abstractdialog.h>
 
 #include <QApplication>
 #include <QMessageBox>
+#include <QWidget>
 
 #include <QThread>
 

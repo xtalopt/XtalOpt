@@ -25,7 +25,7 @@
 
 #include <common/fileutils.h>
 
-#include <QFile>
+#include <QChar>
 #include <QStringList>
 #include <QTextStream>
 
@@ -49,12 +49,6 @@ bool readableTemplateFile(const QString& filename, QString* error)
   }
   return true;
 }
-
-struct KeywordHelpRow
-{
-  QString keyword;
-  QString description;
-};
 
 QString fallbackKeywordText(const QString& key)
 {
@@ -207,21 +201,26 @@ void SearchBase::interpretKeyword_base(QString& line, Structure* structure)
   line = rep;
 }
 
-QString SearchBase::getTemplateKeywordHelp_base()
+QList<KeywordHelpRow> SearchBase::getTemplateKeywordHelpRows() const
 {
-  // Build the keywords' help table in the registration order.
+  // The documented keywords in the registration order.
   QList<KeywordHelpRow> rows;
-  int keywordWidth = QString("Keyword").size();
-
   for (const QString& key : m_keywordOrder) {
     auto it = m_keywordMap.constFind(key);
     if (it == m_keywordMap.constEnd() || it->help.isEmpty())
       continue;
-
-    const KeywordHelpRow row = parseKeywordHelp(key, it->help);
-    keywordWidth = qMax(keywordWidth, row.keyword.size());
-    rows.append(row);
+    rows.append(parseKeywordHelp(key, it->help));
   }
+  return rows;
+}
+
+QString SearchBase::getTemplateKeywordHelp() const
+{
+  // Build the keywords' help table as text (for the terminal).
+  const QList<KeywordHelpRow> rows = getTemplateKeywordHelpRows();
+  int keywordWidth = QString("Keyword").size();
+  for (const auto& row : rows)
+    keywordWidth = qMax(keywordWidth, row.keyword.size());
 
   QString text;
   QTextStream out(&text);
@@ -230,7 +229,7 @@ QString SearchBase::getTemplateKeywordHelp_base()
   out << QString("%1  %2\n")
                  .arg(QString("Keyword"), -keywordWidth)
                  .arg(QString("Description"));
-  out << QString(keywordWidth, QChar('-')) << "  -----------\n";
+  out << QString(keywordWidth + 2 + QString("Description").size(), QChar('-')) << "\n";
   for (const auto& row : rows) {
     out << QString("%1  %2\n")
                    .arg(row.keyword, -keywordWidth)

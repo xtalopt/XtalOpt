@@ -17,12 +17,10 @@ endif()
 # All of the Qt dependencies will hopefully be together in the bin of the
 # root directory. We will need to change this part in the future if they
 # are not.
+# Prefer the release file; LOCATION gives the file of any other configuration.
 get_target_property(QtCore_location Qt${QT_VERSION_MAJOR}::Core IMPORTED_LOCATION_RELEASE)
 if(NOT QtCore_location)
-  get_target_property(QtCore_location Qt${QT_VERSION_MAJOR}::Core IMPORTED_LOCATION)
-endif()
-if(NOT QtCore_location)
-  get_target_property(QtCore_location Qt${QT_VERSION_MAJOR}::Core IMPORTED_LOCATION_DEBUG)
+  get_target_property(QtCore_location Qt${QT_VERSION_MAJOR}::Core LOCATION)
 endif()
 get_filename_component(QtCore_location "${QtCore_location}" DIRECTORY)
 # For a framework Qt this yields .../QtCore.framework/Versions/A; strip

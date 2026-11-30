@@ -18,6 +18,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QFileInfoList>
+#include <QIODevice>
 #include <QString>
 
 #include "fileutils.h"

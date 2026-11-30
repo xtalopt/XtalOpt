@@ -13,15 +13,14 @@
  ***********************************************************************/
 
 #include <QAbstractSpinBox>
+#include <QHeaderView>
 #include <QPushButton>
 #include <QSpinBox>
+#include <QTableWidgetItem>
+#include <QWriteLocker>
 
 #include "randspg_dialog.h"
 
-#include <xtalopt/structures/xtal.h>
-
-#include <atoms/eleminfo.h>
-#include <common/fileutils.h>
 #include <atoms/geometry.h>
 
 namespace XtalOpt {
@@ -37,6 +36,8 @@ RandSpgDialog::RandSpgDialog(XtalOpt* p, QWidget* parent)
   // Since RandSpgDialog inherits from the qt-created class, Ui::RandSpgDialog
   // We can just tell it to set up itself
   setupUi(this);
+  // Columns fit their contents.
+  this->table_list->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
 
   // Make connections
   connect(this->push_incrementAll, &QPushButton::clicked, this, &RandSpgDialog::incrementAll);
@@ -78,17 +79,28 @@ RandSpgDialog::RandSpgDialog(XtalOpt* p, QWidget* parent)
   // Show the forced counts as currently set, and save them back.
   updateSpinBoxes();
   updateAll();
+
+  // Open at the size the contents need (the table reports its full size).
+  // Work out the column widths now (Qt otherwise does it only when shown).
+  this->table_list->resizeColumnsToContents();
+  adjustSize();
 }
 
 void RandSpgDialog::updateSpinBoxes()
 {
   // Set the spin boxes to the forced counts as currently set in the
   // search settings (index = spg-1, value = number of forced xtals).
+  // During a run (active or read-only) they are shown but cannot be changed.
+  const bool locked = m_xtalopt->isSessionInProgress();
   const QList<int>& forcedCounts = m_xtalopt->minXtalsOfSpg();
   for (int i = 0; i < static_cast<int>(m_spinBoxList.size()); i++) {
     const int count = i < forcedCounts.size() ? forcedCounts.at(i) : 0;
     m_spinBoxList.at(i)->setValue(count > 0 ? count : 0);
+    m_spinBoxList.at(i)->setReadOnly(locked);
   }
+  this->push_incrementAll->setEnabled(!locked);
+  this->push_decrementAll->setEnabled(!locked);
+  this->push_resetAll->setEnabled(!locked);
 }
 
 RandSpgDialog::~RandSpgDialog()

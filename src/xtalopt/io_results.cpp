@@ -28,7 +28,10 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QIODevice>
 #include <QList>
+#include <QMetaObject>
+#include <QReadLocker>
 #include <QTextStream>
 
 #include <mutex>

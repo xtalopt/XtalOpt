@@ -20,6 +20,7 @@
 
 #include <QCheckBox>
 #include <QReadWriteLock>
+#include <QWriteLocker>
 
 namespace Search {
 

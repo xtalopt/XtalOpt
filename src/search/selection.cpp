@@ -16,7 +16,6 @@
 #include <search/selection.h>
 
 #include <cfloat>
-#include <cmath>
 #include <algorithm>
 #include <limits>
 #include <map>

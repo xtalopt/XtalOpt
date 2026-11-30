@@ -341,26 +341,17 @@ bool DirectRunInterface::stopJob(Structure* s)
     logErrors = this->m_search->logErrorDirs() && s->isQueueErrorRecoveryState();
   }
 
-  if (logErrors) {
-    logErrorDirectory(s);
-  }
-
   if (pid == 0) {
     // Job is not running.
     return true;
   }
 
+  // The process may already be gone (e.g., after its results were read);
+  //   which then there is nothing to stop.
   QSharedPointer<DirectRunProcess> proc;
   {
     QtCompat::MutexLocker locker(&m_processesMutex);
     proc = m_processes.take(pid);
-  }
-  if (!proc) {
-    // No process associated with this JobID.
-    QWriteLocker locker(&s->lock());
-    s->setJobID(0);
-    s->stopOptTimer();
-    return true;
   }
 
   // Stop the process.
@@ -381,6 +372,11 @@ bool DirectRunInterface::stopJob(Structure* s)
     s->setJobID(0);
     s->stopOptTimer();
   }
+
+  // Keep a copy of the directory "only" for a job that was really stopped!
+  if (logErrors)
+    logErrorDirectory(s);
+
   return true;
 }
 

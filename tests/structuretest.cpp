@@ -532,7 +532,7 @@ void StructureTest::workflowStateStatusText()
     { Structure::Failed, "Failed", "Failed" },
     { Structure::Removed, "Removed", "Removed" },
     { Structure::Restart, "Restart", "Restarting job" },
-    { Structure::ScriptCalculation, "ScriptCalcs", "Script Calculation" },
+    { Structure::ScriptCalculation, "ScriptHandling", "Script handling" },
     { Structure::ObjectiveCalculation, "ObjcCalcs", "Calculating objectives" },
     { Structure::ConstraintCalculation, "ConsCalcs", "Calculating constraints" },
     { Structure::Dismissed, "Dismissed", "Dismissed" },

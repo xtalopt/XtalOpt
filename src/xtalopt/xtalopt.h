@@ -65,6 +65,8 @@ public:
   EleScaledRadii& eleScaledRadii() { return x_eleScaledRadii; }
   const EleVolume& eleVolumes() const { return x_eleVolumes; }
   EleVolume& eleVolumes() { return x_eleVolumes; }
+  const EleFraction& eleFractions() const { return x_eleFractions; }
+  EleFraction& eleFractions() { return x_eleFractions; }
   const QList<RefEnergy>& refEnergies() const { return x_refEnergies; }
   QList<RefEnergy>& refEnergies() { return x_refEnergies; }
   const QStringList& moleculeUnitInputs() const { return x_moleculeUnitInputs; }
@@ -237,6 +239,8 @@ public:
   void setInputEneRefsString(const QString& v) { x_inputEneRefsString = v; }
   QString getInputEleVolmString() const { return x_inputEleVolmString; }
   void setInputEleVolmString(const QString& v) { x_inputEleVolmString = v; }
+  QString getInputEleFracString() const { return x_inputEleFracString; }
+  void setInputEleFracString(const QString& v) { x_inputEleFracString = v; }
   QString getInputForcedSpgsString() const { return x_inputForcedSpgsString; }
   bool setInputForcedSpgsString(const QString& v);
 
@@ -267,6 +271,9 @@ public:
   bool checkStepOptimizedStructure(Search::Structure* s, QString* err = nullptr) override;
 
   bool verifyCustomIADValues(bool reportError = true) const;
+
+  // Warn if the volume limits "can" conflict with the cell or distance limits.
+  void warnVolumeLimitConflicts();
 
   bool checkComposition(Xtal* xtal, bool isSeed = false);
 
@@ -332,11 +339,11 @@ public:
   // Process input elemental volumes string
   bool processInputElementalVolumes(QString s);
 
+  // Process input elemental fraction limits string
+  bool processInputElementalFractions(QString s);
+
   // Process the saved single-line inputs again.
   bool rebuildDerivedSettings();
-
-  // Warn if the volume limits "can" conflict with the cell or distance limits.
-  void warnVolumeLimitConflicts();
 
   // Parse one molecule-unit entry.
   bool processInputMoleculeUnit(QString s);
@@ -604,11 +611,13 @@ private:
   QString x_inputFormulasString;
   QString x_inputEneRefsString;
   QString x_inputEleVolmString;
+  QString x_inputEleFracString;
   QString x_inputForcedSpgsString;
   QList<CellComp> x_compList;
   PairCustomDistances x_pairCustomDistances;
   EleScaledRadii x_eleScaledRadii;
   EleVolume x_eleVolumes;
+  EleFraction x_eleFractions;
   QList<RefEnergy> x_refEnergies;
   QStringList x_moleculeUnitInputs;
   std::vector<Atoms::Geometry> x_moleculeUnits;

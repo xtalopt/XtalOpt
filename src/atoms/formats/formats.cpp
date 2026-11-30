@@ -33,6 +33,7 @@
 
 #include <QFile>
 #include <QFileInfo>
+#include <QIODevice>
 #include <QString>
 #include <QStringList>
 #include <QTextStream>

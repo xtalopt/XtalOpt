@@ -29,10 +29,8 @@
 #include <common/compatibility/qt_compat.h>
 #include <QDir>
 #include <QElapsedTimer>
-#include <QFile>
 #include <QReadLocker>
 #include <QSet>
-#include <QTextStream>
 #include <QProcess>
 #include <QWriteLocker>
 #include <QString>

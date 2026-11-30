@@ -31,6 +31,7 @@
 #include <vector>
 
 #include <QFile>
+#include <QIODevice>
 #include <QString>
 #include <QStringList>
 #include <QTextStream>

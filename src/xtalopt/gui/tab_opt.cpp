@@ -23,7 +23,6 @@
 #include <search/queueinterfaces/queueinterfaces.h>
 
 #include <QCheckBox>
-#include <QComboBox>
 #include <QDir>
 #include <QDoubleSpinBox>
 #include <QFileDialog>
@@ -94,8 +93,7 @@ void TabOpt::saveScheme()
 {
   QString filename = QFileDialog::getSaveFileName(
     nullptr, tr("Save Optimization Scheme as..."),
-    Settings::recentLookupDirectory("scheme", QDir::homePath()), "*.scheme;;*.*", nullptr,
-    QFileDialog::DontUseNativeDialog);
+    Settings::recentLookupDirectory("scheme", QDir::homePath()), "*.scheme;;*.*");
 
   if (filename.isEmpty())
     return;
@@ -111,8 +109,7 @@ void TabOpt::loadScheme()
 
   QString filename = QFileDialog::getOpenFileName(
     nullptr, tr("Select Optimization Scheme to load..."),
-    Settings::recentLookupDirectory("scheme", QDir::homePath()), "*.scheme;;*.*", 0,
-    QFileDialog::DontUseNativeDialog);
+    Settings::recentLookupDirectory("scheme", QDir::homePath()), "*.scheme;;*.*");
 
   // User canceled
   if (filename.isEmpty())

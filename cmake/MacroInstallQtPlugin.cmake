@@ -2,12 +2,10 @@
 # This is a macro for installing Qt Plugins
 
 macro(install_qt_plugin _qt_plugin_name _destination _qt_plugins_var)
+  # Prefer the release file; LOCATION gives the file of any other configuration.
   get_target_property(_qt_plugin_path "${_qt_plugin_name}" IMPORTED_LOCATION_RELEASE)
   if(NOT _qt_plugin_path)
-    get_target_property(_qt_plugin_path "${_qt_plugin_name}" IMPORTED_LOCATION)
-  endif()
-  if(NOT _qt_plugin_path)
-    get_target_property(_qt_plugin_path "${_qt_plugin_name}" IMPORTED_LOCATION_DEBUG)
+    get_target_property(_qt_plugin_path "${_qt_plugin_name}" LOCATION)
   endif()
   if(EXISTS "${_qt_plugin_path}")
     get_filename_component(_qt_plugin_file "${_qt_plugin_path}" NAME)

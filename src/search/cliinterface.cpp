@@ -14,6 +14,8 @@
 
 #include <search/cliinterface.h>
 
+#include <QChar>
+#include <QLatin1Char>
 #include <QTextStream>
 
 #include <common/output.h>

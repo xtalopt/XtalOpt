@@ -347,7 +347,10 @@ protected:
   // Structure state functions. Only one function can run for the same
   //   structure and state at a time.
 
-  /** One entry for each structure state function. */
+  /** One entry for each structure state function. The entries from
+   *  SubmissionHandler and after that have no function: the code doing that
+   *  work marks it in m_runningHandlers itself, so it is not started twice,
+   *  the structure is skipped by checkRunning(), and shutdown waits for it. */
   enum StructureHandlerType
   {
     OptimizedHandler = 0,

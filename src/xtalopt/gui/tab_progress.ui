@@ -10,11 +10,6 @@
     <height>480</height>
    </rect>
   </property>
-  <property name="font">
-   <font>
-    <pointsize>11</pointsize>
-   </font>
-  </property>
   <property name="windowTitle">
    <string>Form</string>
   </property>
@@ -27,11 +22,6 @@
    </property>
    <item row="2" column="0">
     <widget class="QLabel" name="label_36">
-     <property name="font">
-      <font>
-       <pointsize>11</pointsize>
-      </font>
-     </property>
      <property name="text">
       <string>Refresh period:</string>
      </property>
@@ -42,11 +32,6 @@
    </item>
    <item row="2" column="1">
     <widget class="QSpinBox" name="spin_period">
-     <property name="font">
-      <font>
-       <pointsize>11</pointsize>
-      </font>
-     </property>
      <property name="suffix">
       <string> seconds</string>
      </property>
@@ -85,11 +70,6 @@
        <verstretch>0</verstretch>
       </sizepolicy>
      </property>
-     <property name="font">
-      <font>
-       <pointsize>11</pointsize>
-      </font>
-     </property>
      <property name="toolTip">
       <string>Refresh the information for running structures in the list.</string>
      </property>
@@ -110,11 +90,6 @@
    </item>
    <item row="2" column="7">
     <widget class="QPushButton" name="push_clear">
-     <property name="font">
-      <font>
-       <pointsize>11</pointsize>
-      </font>
-     </property>
      <property name="toolTip">
       <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;This button is used for VASP runs. It removes any extraneous files&lt;br/&gt;in each local subdirectory in order to reduce disk usage.&lt;/p&gt;&lt;p&gt;Files kept are structure.state, CONTCAR, and OUTCAR.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
      </property>
@@ -138,11 +113,6 @@
    </item>
    <item row="0" column="0" colspan="10">
     <widget class="QTableWidget" name="table_list">
-     <property name="font">
-      <font>
-       <pointsize>10</pointsize>
-      </font>
-     </property>
      <property name="contextMenuPolicy">
       <enum>Qt::CustomContextMenu</enum>
      </property>
@@ -161,134 +131,74 @@
      <property name="sortingEnabled">
       <bool>false</bool>
      </property>
-     <attribute name="horizontalHeaderMinimumSectionSize">
-      <number>20</number>
-     </attribute>
-     <attribute name="horizontalHeaderDefaultSectionSize">
-      <number>80</number>
-     </attribute>
      <attribute name="horizontalHeaderStretchLastSection">
       <bool>true</bool>
+     </attribute>
+     <attribute name="horizontalHeaderHighlightSections">
+      <bool>false</bool>
+     </attribute>
+     <attribute name="verticalHeaderHighlightSections">
+      <bool>false</bool>
      </attribute>
      <column>
       <property name="text">
        <string>Structure</string>
-      </property>
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-       </font>
       </property>
      </column>
      <column>
       <property name="text">
        <string>Formula</string>
       </property>
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-       </font>
-      </property>
      </column>
      <column>
       <property name="text">
        <string>Job ID</string>
-      </property>
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-       </font>
       </property>
      </column>
      <column>
       <property name="text">
        <string>Status</string>
       </property>
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-       </font>
-      </property>
      </column>
      <column>
       <property name="text">
        <string>Time Elapsed</string>
-      </property>
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-       </font>
       </property>
      </column>
      <column>
       <property name="text">
        <string>Enthalpy/Atom</string>
       </property>
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-       </font>
-      </property>
      </column>
      <column>
       <property name="text">
        <string>Above Hull/Atom</string>
-      </property>
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-       </font>
       </property>
      </column>
      <column>
       <property name="text">
        <string>Front</string>
       </property>
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-       </font>
-      </property>
      </column>
      <column>
       <property name="text">
        <string>Volume/Atom</string>
-      </property>
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-       </font>
       </property>
      </column>
      <column>
       <property name="text">
        <string>Space Group</string>
       </property>
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-       </font>
-      </property>
      </column>
      <column>
       <property name="text">
        <string>Ancestry</string>
-      </property>
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-       </font>
       </property>
      </column>
     </widget>
    </item>
    <item row="2" column="3">
     <widget class="QPushButton" name="push_refreshAll">
-     <property name="font">
-      <font>
-       <pointsize>11</pointsize>
-      </font>
-     </property>
      <property name="toolTip">
       <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Refresh all the information for all structures in the list.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
      </property>

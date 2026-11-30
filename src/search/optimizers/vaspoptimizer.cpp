@@ -16,7 +16,6 @@
 
 #include <search/optimizers/vaspoptimizer.h>
 
-#include <atoms/eleminfo.h>
 #include <atoms/formats/vaspformat.h>
 #include <common/fileutils.h>
 #include <common/output.h>
@@ -26,7 +25,6 @@
 
 #include <algorithm>
 #include <cstring>
-#include <iomanip>
 #include <sstream>
 
 #include <QDir>

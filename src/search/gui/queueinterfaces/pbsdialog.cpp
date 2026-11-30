@@ -23,12 +23,16 @@
 
 #include "ui_pbsdialog.h"
 
+#include <QWidget>
+
 namespace Search {
 
 PbsConfigDialog::PbsConfigDialog(QWidget* parent, SearchBase* o, PbsQueueInterface* p)
   : QDialog(parent), m_search(o), m_pbs(p), ui(new Ui::PbsConfigDialog)
 {
   ui->setupUi(this);
+  // Open at the size the contents need.
+  adjustSize();
 }
 
 PbsConfigDialog::~PbsConfigDialog()

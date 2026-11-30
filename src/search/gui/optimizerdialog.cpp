@@ -24,8 +24,10 @@
 #include <QDialogButtonBox>
 #include <QLabel>
 #include <QLineEdit>
+#include <QSizePolicy>
 #include <QSpacerItem>
 #include <QVBoxLayout>
+#include <QWidget>
 
 #include <QObject>
 

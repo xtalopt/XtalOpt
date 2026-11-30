@@ -23,6 +23,8 @@
 
 #include <QString>
 
+#include <utility>
+
 namespace Search {
 
 OptSteps::OptSteps(QueueInterfaceCreatorByName createQueueInterfaceByName,

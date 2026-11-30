@@ -10,11 +10,6 @@
     <height>500</height>
    </rect>
   </property>
-  <property name="font">
-   <font>
-    <pointsize>11</pointsize>
-   </font>
-  </property>
   <property name="focusPolicy">
    <enum>Qt::StrongFocus</enum>
   </property>
@@ -30,22 +25,12 @@
    </property>
    <item row="0" column="0">
     <widget class="QGroupBox" name="groupBox">
-     <property name="font">
-      <font>
-       <pointsize>11</pointsize>
-      </font>
-     </property>
      <property name="title">
       <string>Objectives</string>
      </property>
      <layout class="QGridLayout" name="gridLayout_3">
       <item row="0" column="0">
        <widget class="QLabel" name="label">
-        <property name="font">
-         <font>
-          <pointsize>11</pointsize>
-         </font>
-        </property>
         <property name="text">
          <string>Objective type</string>
         </property>
@@ -53,22 +38,11 @@
       </item>
       <item row="0" column="1">
        <widget class="QComboBox" name="combo_type">
-        <property name="minimumSize">
-         <size>
-          <width>130</width>
-          <height>25</height>
-         </size>
-        </property>
-        <property name="maximumSize">
-         <size>
-          <width>180</width>
-          <height>25</height>
-         </size>
-        </property>
-        <property name="font">
-         <font>
-          <pointsize>11</pointsize>
-         </font>
+        <property name="sizePolicy">
+         <sizepolicy hsizetype="Maximum" vsizetype="Fixed">
+          <horstretch>0</horstretch>
+          <verstretch>0</verstretch>
+         </sizepolicy>
         </property>
         <property name="mouseTracking">
          <bool>true</bool>
@@ -102,11 +76,6 @@
       </item>
       <item row="0" column="2">
        <widget class="QLabel" name="label_3">
-        <property name="font">
-         <font>
-          <pointsize>11</pointsize>
-         </font>
-        </property>
         <property name="text">
          <string>Weight</string>
         </property>
@@ -115,27 +84,10 @@
       <item row="0" column="3">
        <widget class="QDoubleSpinBox" name="sb_weight">
         <property name="sizePolicy">
-         <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+         <sizepolicy hsizetype="Maximum" vsizetype="Fixed">
           <horstretch>0</horstretch>
           <verstretch>0</verstretch>
          </sizepolicy>
-        </property>
-        <property name="minimumSize">
-         <size>
-          <width>80</width>
-          <height>25</height>
-         </size>
-        </property>
-        <property name="maximumSize">
-         <size>
-          <width>120</width>
-          <height>25</height>
-         </size>
-        </property>
-        <property name="font">
-         <font>
-          <pointsize>11</pointsize>
-         </font>
         </property>
         <property name="mouseTracking">
          <bool>true</bool>
@@ -159,11 +111,6 @@
       </item>
       <item row="1" column="0">
        <widget class="QLabel" name="label_2">
-        <property name="font">
-         <font>
-          <pointsize>11</pointsize>
-         </font>
-        </property>
         <property name="text">
          <string>Objective script</string>
         </property>
@@ -177,17 +124,6 @@
           <verstretch>0</verstretch>
          </sizepolicy>
         </property>
-        <property name="minimumSize">
-         <size>
-          <width>180</width>
-          <height>25</height>
-         </size>
-        </property>
-        <property name="font">
-         <font>
-          <pointsize>11</pointsize>
-         </font>
-        </property>
         <property name="toolTip">
          <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;The user-defined &amp;quot;executable&amp;quot; script which performs the calculations for objective.&lt;/p&gt;&lt;p&gt;(1) This entry should include an &amp;quot;absolute&amp;quot; path to avoid issues in locating the script.&lt;/p&gt;&lt;p&gt;(2) This field is mandatory for all objectives.&lt;/p&gt;&lt;p&gt;(3) For a remote job the script should be on the remote cluster, while for a local run it should be in a local path.&lt;/p&gt;&lt;p&gt;(4) This field should not contain any white space character in between.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
         </property>
@@ -198,11 +134,6 @@
       </item>
       <item row="2" column="0">
        <widget class="QLabel" name="label_4">
-        <property name="font">
-         <font>
-          <pointsize>11</pointsize>
-         </font>
-        </property>
         <property name="text">
          <string>Output file name</string>
         </property>
@@ -215,17 +146,6 @@
           <horstretch>0</horstretch>
           <verstretch>0</verstretch>
          </sizepolicy>
-        </property>
-        <property name="minimumSize">
-         <size>
-          <width>180</width>
-          <height>25</height>
-         </size>
-        </property>
-        <property name="font">
-         <font>
-          <pointsize>11</pointsize>
-         </font>
         </property>
         <property name="toolTip">
          <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Output file name that user-defined script generates. Basically, this is a text file that contains a digit (integer or float) as the &amp;quot;first entry&amp;quot; of its &amp;quot;first line&amp;quot;; which is being read by XtalOpt.&lt;/p&gt;&lt;p&gt;This entry should not contain any white space character in between.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
@@ -245,17 +165,6 @@
             <verstretch>0</verstretch>
            </sizepolicy>
           </property>
-          <property name="minimumSize">
-           <size>
-            <width>140</width>
-            <height>25</height>
-           </size>
-          </property>
-          <property name="font">
-           <font>
-            <pointsize>11</pointsize>
-           </font>
-          </property>
           <property name="focusPolicy">
            <enum>Qt::StrongFocus</enum>
           </property>
@@ -274,17 +183,6 @@
             <horstretch>0</horstretch>
             <verstretch>0</verstretch>
            </sizepolicy>
-          </property>
-          <property name="minimumSize">
-           <size>
-            <width>140</width>
-            <height>25</height>
-           </size>
-          </property>
-          <property name="font">
-           <font>
-            <pointsize>11</pointsize>
-           </font>
           </property>
           <property name="focusPolicy">
            <enum>Qt::StrongFocus</enum>
@@ -314,11 +212,6 @@
       </item>
       <item row="4" column="0" colspan="4">
        <widget class="QTableWidget" name="table_objectives">
-        <property name="font">
-         <font>
-          <pointsize>10</pointsize>
-         </font>
-        </property>
         <property name="focusPolicy">
          <enum>Qt::StrongFocus</enum>
         </property>
@@ -346,12 +239,6 @@
         <attribute name="horizontalHeaderCascadingSectionResizes">
          <bool>true</bool>
         </attribute>
-        <attribute name="horizontalHeaderMinimumSectionSize">
-         <number>20</number>
-        </attribute>
-        <attribute name="horizontalHeaderDefaultSectionSize">
-         <number>80</number>
-        </attribute>
         <attribute name="horizontalHeaderHighlightSections">
          <bool>false</bool>
         </attribute>
@@ -368,40 +255,20 @@
          <property name="text">
           <string>Objective Type</string>
          </property>
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
         </column>
         <column>
          <property name="text">
           <string>User Script</string>
-         </property>
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
          </property>
         </column>
         <column>
          <property name="text">
           <string>Output Filename</string>
          </property>
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
-         </property>
         </column>
         <column>
          <property name="text">
           <string>Weight</string>
-         </property>
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
          </property>
         </column>
        </widget>
@@ -411,22 +278,12 @@
    </item>
    <item row="0" column="1">
     <widget class="QGroupBox" name="groupBox_constraints">
-     <property name="font">
-      <font>
-       <pointsize>11</pointsize>
-      </font>
-     </property>
      <property name="title">
       <string>Constraints</string>
      </property>
      <layout class="QGridLayout" name="gridLayout_constraints">
       <item row="2" column="0">
        <widget class="QLabel" name="label_constraintOutput">
-        <property name="font">
-         <font>
-          <pointsize>11</pointsize>
-         </font>
-        </property>
         <property name="text">
          <string>Output file name</string>
         </property>
@@ -434,17 +291,6 @@
       </item>
       <item row="2" column="1">
        <widget class="QLineEdit" name="line_constraintOutput">
-        <property name="minimumSize">
-         <size>
-          <width>180</width>
-          <height>25</height>
-         </size>
-        </property>
-        <property name="font">
-         <font>
-          <pointsize>11</pointsize>
-         </font>
-        </property>
         <property name="toolTip">
          <string>Output file generated by the constraint script.</string>
         </property>
@@ -455,11 +301,6 @@
       </item>
       <item row="4" column="0" colspan="2">
        <widget class="QTableWidget" name="table_constraints">
-        <property name="font">
-         <font>
-          <pointsize>10</pointsize>
-         </font>
-        </property>
         <property name="horizontalScrollBarPolicy">
          <enum>Qt::ScrollBarAlwaysOff</enum>
         </property>
@@ -475,24 +316,17 @@
         <attribute name="verticalHeaderVisible">
          <bool>false</bool>
         </attribute>
+        <attribute name="horizontalHeaderHighlightSections">
+         <bool>false</bool>
+        </attribute>
         <column>
          <property name="text">
           <string>Constraint Script</string>
-         </property>
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
          </property>
         </column>
         <column>
          <property name="text">
           <string>Output Filename</string>
-         </property>
-         <property name="font">
-          <font>
-           <pointsize>10</pointsize>
-          </font>
          </property>
         </column>
        </widget>
@@ -501,17 +335,6 @@
        <layout class="QHBoxLayout" name="horizontalLayout_constraints">
         <item>
          <widget class="QPushButton" name="push_addConstraint">
-          <property name="minimumSize">
-           <size>
-            <width>140</width>
-            <height>25</height>
-           </size>
-          </property>
-          <property name="font">
-           <font>
-            <pointsize>11</pointsize>
-           </font>
-          </property>
           <property name="text">
            <string>Add Constraint</string>
           </property>
@@ -519,17 +342,6 @@
         </item>
         <item>
          <widget class="QPushButton" name="push_removeConstraint">
-          <property name="minimumSize">
-           <size>
-            <width>140</width>
-            <height>25</height>
-           </size>
-          </property>
-          <property name="font">
-           <font>
-            <pointsize>11</pointsize>
-           </font>
-          </property>
           <property name="text">
            <string>Remove Constraint</string>
           </property>
@@ -552,17 +364,6 @@
       </item>
       <item row="1" column="1">
        <widget class="QLineEdit" name="line_constraintPath">
-        <property name="minimumSize">
-         <size>
-          <width>180</width>
-          <height>25</height>
-         </size>
-        </property>
-        <property name="font">
-         <font>
-          <pointsize>11</pointsize>
-         </font>
-        </property>
         <property name="toolTip">
          <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Script used as a constrained-search filter. Its first output value uses the legacy filtration convention: 0 dismisses the structure, non-zero retains it.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
         </property>
@@ -573,11 +374,6 @@
       </item>
       <item row="1" column="0">
        <widget class="QLabel" name="label_constraintScript">
-        <property name="font">
-         <font>
-          <pointsize>11</pointsize>
-         </font>
-        </property>
         <property name="text">
          <string>Constraint script</string>
         </property>
@@ -585,17 +381,6 @@
       </item>
       <item row="0" column="0" colspan="2">
        <widget class="QCheckBox" name="cb_redo_constraints">
-        <property name="minimumSize">
-         <size>
-          <width>0</width>
-          <height>25</height>
-         </size>
-        </property>
-        <property name="font">
-         <font>
-          <pointsize>11</pointsize>
-         </font>
-        </property>
         <property name="mouseTracking">
          <bool>true</bool>
         </property>
@@ -623,11 +408,6 @@
     <layout class="QHBoxLayout" name="horizontalLayout_scriptTimeout">
      <item>
       <widget class="QCheckBox" name="cb_cancelScriptAfterTime">
-       <property name="font">
-        <font>
-         <pointsize>11</pointsize>
-        </font>
-       </property>
        <property name="toolTip">
         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Cancel waiting for an objective/constraint script's output after the set time and mark the calculation failed. This only cancels the wait; any external work is not killed.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
        </property>
@@ -654,12 +434,6 @@
      </item>
      <item>
       <widget class="QDoubleSpinBox" name="spin_hoursForCancelScript">
-       <property name="minimumSize">
-        <size>
-         <width>0</width>
-         <height>25</height>
-        </size>
-       </property>
        <property name="toolTip">
         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Cancel waiting for a script's output file after this many hours and mark the calculation failed (used only when the box on the left is checked).&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
        </property>

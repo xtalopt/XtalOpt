@@ -20,6 +20,7 @@
 #include <QMetaObject>
 #include <QReadWriteLock>
 #include <QThread>
+#include <QWriteLocker>
 
 using namespace std;
 

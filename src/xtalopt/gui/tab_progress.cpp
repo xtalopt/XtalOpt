@@ -22,7 +22,6 @@
 #include <search/queuemanager.h>
 #include <search/tracker.h>
 #include <search/gui/abstracttab.h>
-#include <common/fileutils.h>
 #include <atoms/formats/vaspformat.h>
 
 #include <xtalopt/constants.h>
@@ -34,19 +33,23 @@
 #include <QAbstractSpinBox>
 #include <QAction>
 #include <QApplication>
-#include <QCheckBox>
 #include <QClipboard>
 #include <QColor>
+#include <QCursor>
 #include <QDir>
 #include <QFileDialog>
+#include <QFileInfo>
+#include <QFileInfoList>
+#include <QHeaderView>
 #include <QInputDialog>
 #include <QMenu>
 #include <QMessageBox>
+#include <QPoint>
 #include <QPointer>
 #include <QPushButton>
 #include <QReadLocker>
-#include <QSettings>
 #include <QTableWidget>
+#include <QTableWidgetItem>
 #include <QTimer>
 #include <QtConcurrent>
 
@@ -984,16 +987,25 @@ void TabProgress::randomizeStructureProgress_()
   int jobID;
   int optStep;
   QString tag;
+  Xtal::State previousState;
   {
-    QReadLocker locker(&xtal->lock());
+    // Keep the structure "Empty" while it is replaced, so the queue, hull, and
+    //   parent pool leave it alone (similar to the automatic replacement case).
+    QWriteLocker locker(&xtal->lock());
     jobID = xtal->getJobID();
     optStep = xtal->getCurrentOptStep();
     tag = xtal->getTag();
+    previousState = xtal->getStatus();
+    xtal->setStatus(Xtal::Empty);
   }
 
   // Cancel the old job before replacing files in its directory.
   QueueInterface* queue = jobID ? m_search->queueInterface(optStep) : nullptr;
   if (queue && !queue->stopJob(xtal)) {
+    {
+      QWriteLocker locker(&xtal->lock());
+      xtal->setStatus(previousState);
+    }
     Common::warning(tr("Structure %1 was not replaced because its scheduler "
                        "job could not be cancelled.").arg(tag));
     emit finishedBackgroundProcessing();
@@ -1002,11 +1014,21 @@ void TabProgress::randomizeStructureProgress_()
     return;
   }
 
+  // An optimized structure set for replacement leaves the hull and parent pool before its atoms change.
+  XtalOpt* xtalopt = qobject_cast<XtalOpt*>(m_search);
+  if (previousState == Xtal::Optimized)
+    xtalopt->handleOptimizedDeparture(xtal);
+
   if (!m_search->replaceWithRandom(xtal, "manual")) {
+    // Nothing was replaced: put the structure back as it was.
     {
-      QReadLocker locker(&xtal->lock());
-      optStep = xtal->getCurrentOptStep();
+      QWriteLocker locker(&xtal->lock());
+      xtal->setStatus(previousState);
     }
+    m_search->reportStructureStateChanged(xtal);
+    if (previousState == Xtal::Optimized)
+      xtalopt->requestStructureEvaluation(xtal);
+    newInfoUpdate(xtal);
     Common::warning(tr("Manual random replacement failed for structure %1 in opt step %2.")
                        .arg(tag).arg(optStep + 1));
     emit finishedBackgroundProcessing();
@@ -1057,16 +1079,25 @@ void TabProgress::replaceWithOffspringProgress_()
   int jobID;
   int optStep;
   QString tag;
+  Xtal::State previousState;
   {
-    QReadLocker locker(&xtal->lock());
+    // Keep the structure "Empty" while it is replaced, so the queue, hull, and
+    //   parent pool leave it alone (as in the automatic replacement).
+    QWriteLocker locker(&xtal->lock());
     jobID = xtal->getJobID();
     optStep = xtal->getCurrentOptStep();
     tag = xtal->getTag();
+    previousState = xtal->getStatus();
+    xtal->setStatus(Xtal::Empty);
   }
 
   // Cancel the old job before replacing files in its directory.
   QueueInterface* queue = jobID ? m_search->queueInterface(optStep) : nullptr;
   if (queue && !queue->stopJob(xtal)) {
+    {
+      QWriteLocker locker(&xtal->lock());
+      xtal->setStatus(previousState);
+    }
     Common::warning(tr("Structure %1 was not replaced because its scheduler "
                        "job could not be cancelled.").arg(tag));
     emit finishedBackgroundProcessing();
@@ -1079,7 +1110,20 @@ void TabProgress::replaceWithOffspringProgress_()
   Q_ASSERT_X(xtalopt != nullptr, Q_FUNC_INFO, "m_search is not an instance of "
                                               "XtalOpt.");
 
+  // An optimized structure leaves the hull and parent pool before its atoms change.
+  if (previousState == Xtal::Optimized)
+    xtalopt->handleOptimizedDeparture(xtal);
+
   if (!xtalopt->replaceWithOffspring(xtal, "manual")) {
+    // Nothing was replaced: put the structure back as it was.
+    {
+      QWriteLocker locker(&xtal->lock());
+      xtal->setStatus(previousState);
+    }
+    m_search->reportStructureStateChanged(xtal);
+    if (previousState == Xtal::Optimized)
+      xtalopt->requestStructureEvaluation(xtal);
+    newInfoUpdate(xtal);
     Common::warning(tr("Manual offspring replacement failed for structure %1.").arg(tag));
     emit finishedBackgroundProcessing();
     QtCompat::MutexLocker contextLocker(m_context_mutex.get());
@@ -1110,7 +1154,7 @@ void TabProgress::injectStructureProgress()
     "VASP input (*POSCAR *CONTCAR *.vasp);;" "PWSCF input/output (*.pwscf);;"
     "CASTEP input/output (*.cell *.castep);;" "SIESTA input/output (*.fdf *.siesta);;"
     "GULP output (*.got *.gout);;" "MTP input/output (*.cfg *.mot);;" "CIF (*.cif);;"
-    "XYZ (*.xyz);;" "CML (*.cml);;" "All Files (*)", 0, QFileDialog::DontUseNativeDialog);
+    "XYZ (*.xyz);;" "CML (*.cml);;" "All Files (*)");
 
   // User canceled selection
   if (newFilename.isEmpty())
