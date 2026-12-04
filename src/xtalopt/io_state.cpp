@@ -1969,7 +1969,8 @@ bool XtalOpt::convertLegacyFileToCurrent(const QString& filename)
       Common::message(QString("%1 is already current; nothing written.").arg(filename));
       return true;
     }
-    Common::message(QString("Converted session file to current format: %1.").arg(readFilename));
+    Common::message(QString("Generated session state file %1: a preview of how this file is read when loaded")
+                      .arg(readFilename));
     return true;
   }
 

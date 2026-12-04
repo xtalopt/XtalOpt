@@ -17,6 +17,7 @@
 #define XTALOPT_TYPES_H
 
 #include <common/constants.h>
+#include <common/numericutils.h>
 
 #include <QList>
 #include <QMap>
@@ -26,6 +27,7 @@
 #include <algorithm>
 #include <cmath>
 #include <map>
+#include <numeric>
 
 namespace XtalOpt {
 
@@ -65,6 +67,10 @@ public:
     {int n = 0; for (const auto& ed : m_data) n += ed.second; return n;}
   int getNumTypes() const
     {return m_data.size();}
+  // Access number of formula units in the composition
+  uint getFormulaUnits() const
+    {QList<uint> c = getCompositionCounts();
+    return c.isEmpty() ? 0 : std::accumulate(c.begin(), c.end(), c.first(), Common::gcd);}
   QString getFormula() const
     {QString f = "";
     for (auto it = m_data.constBegin(); it != m_data.constEnd(); ++it)

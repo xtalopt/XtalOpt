@@ -162,6 +162,7 @@ private slots:
   void loadInputFileConvertsLegacyNumberedAndAssetForms();
   void loadInputFileParsesForcedRandSpgWithoutUsingRandSpg();
   void stateSettingsLoadLegacyRadiiIADOption();
+  void stateSettingsExpandLegacyFormulaRanges();
   void stateSettingsLoadLegacyBatchQueueCommands();
   void stateSettingsLoadLegacyMolecularUnits();
   void stateSaveRewritesLegacyResumeToFreshV5State();
@@ -1027,6 +1028,38 @@ void LegacyCompatTest::stateSettingsLoadLegacyRadiiIADOption()
   QVERIFY(loaded.readStateFile(stateFile, true));
   QVERIFY(QFile::exists(stateFile + ".compat"));
   QVERIFY(!loaded.getUsingScaledIAD());
+}
+
+void LegacyCompatTest::stateSettingsExpandLegacyFormulaRanges()
+{
+  QTemporaryDir tempDir;
+  QVERIFY(tempDir.isValid());
+
+  const QString stateFile = tempPath(tempDir, "legacy-formula-range.state");
+
+  XtalOpt saved;
+  saved.setLocWorkDir(tempDir.path());
+  saved.setInputFormulasString("Ti1O2");
+  QVERIFY(saved.processInputChemicalFormulas(saved.getInputFormulasString()));
+  if (saved.getNumOptSteps() == 0)
+    saved.appendOptStep();
+  saved.setQueueInterface(0, "none");
+  saved.setOptimizer(0, "gulp");
+  QVERIFY(saved.saveSessionState(stateFile, false));
+
+  {
+    QSettings settings(stateFile, QSettings::IniFormat);
+    markXtalOptStateVersion(settings, OriginalStateVersion);
+    settings.setValue("xtalopt/init/chemical_formulas", "Ti2O4 - Ti6O12");
+    settings.setValue("xtalopt/edit/numOptSteps", 1);
+    settings.setValue("xtalopt/edit/queueInterface/0", "none");
+    settings.setValue("xtalopt/edit/optimizer/0", "gulp");
+  }
+
+  XtalOpt loaded;
+  QVERIFY(loaded.readStateFile(stateFile, true));
+  QCOMPARE(loaded.getInputFormulasString(), QString("Ti2O4, Ti4O8, Ti6O12"));
+  QCOMPARE(loaded.compList().size(), 3);
 }
 
 void LegacyCompatTest::stateSettingsLoadLegacyBatchQueueCommands()

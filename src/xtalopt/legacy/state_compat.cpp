@@ -28,6 +28,7 @@
 #include <QHash>
 #include <QIODevice>
 #include <QMap>
+#include <QRegularExpression>
 #include <QSettings>
 #include <QStringList>
 #include <QTemporaryFile>
@@ -880,6 +881,49 @@ void convertForcedSpgsToScalar(QSettings& settings)
     settings.setValue("xtalopt/input/forcedSpgs", forced.join(","));
 }
 
+// Write old formula ranges as explicit lists; old ranges only have
+//   multiples of their first formula (supercell instead of all formula units).
+void convertFormulaRangesToList(QSettings& settings, QStringList& notes)
+{
+  const QString key = "xtalopt/input/chemicalFormulas";
+  const QString value = settings.value(key, QString()).toString();
+  if (!value.contains('-'))
+    return;
+
+  static const QRegularExpression countRe("([A-Z][a-z]*)(\\d+)");
+  QStringList formulas;
+  for (const auto& entry : value.split(',')) {
+    QString formula = entry.simplified();
+    formula.replace(" ", "");
+    const QStringList range = formula.split('-');
+    const CellComp first = compatFormulaToComposition(range.first());
+    const CellComp second = compatFormulaToComposition(range.last());
+    if (range.size() != 2 || !compatCompositionsAreIntegerMultiples(first, second)) {
+      formulas.append(formula);
+      continue;
+    }
+
+    const uint atomicNum = first.getCompositionAtomicNumbers().first();
+    const uint ratio = second.getCount(atomicNum) / first.getCount(atomicNum);
+    QStringList multiples;
+    for (uint i = 1; i <= ratio; ++i) {
+      QString multiple;
+      auto it = countRe.globalMatch(range.first());
+      while (it.hasNext()) {
+        const QRegularExpressionMatch match = it.next();
+        multiple += match.captured(1) + QString::number(match.captured(2).toUInt() * i);
+      }
+      multiples.append(multiple);
+    }
+    formulas.append(multiples);
+    appendNote(notes, QString("replaced chemical formula range '%1' with '%2'")
+                        .arg(entry.simplified())
+                        .arg(multiples.join(", ")));
+  }
+
+  settings.setValue(key, formulas.join(", "));
+}
+
 void copySettingsGroup(QSettings& settings, const QString& oldGroup, const QString& newGroup)
 {
   settings.beginGroup(oldGroup);
@@ -1058,6 +1102,7 @@ void convertVersion4LayoutToCurrent(QSettings& settings, QStringList& notes)
 
   // Convert the input values.
   copyValueIfPresent(settings, "xtalopt/init/chemical_formulas", "xtalopt/input/chemicalFormulas");
+  convertFormulaRangesToList(settings, notes);
   copyValueIfPresent(settings, "xtalopt/init/referenceEnergies", "xtalopt/input/referenceEnergies");
   copyValueIfPresent(settings, "xtalopt/init/limits/volume/elemental",
                      "xtalopt/input/elementalVolumes");

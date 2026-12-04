@@ -41,6 +41,12 @@ inline int findMinIndex(const std::vector<double>& list)
   return std::distance(list.begin(), min_it);
 }
 
+inline unsigned int gcd(unsigned int a, unsigned int b)
+{
+  // Greatest common divisor of two non-negative integers
+  return b == 0 ? a : gcd(b, a % b);
+}
+
 inline double roundToDecimalPlaces(double d, int n)
 {
   // A helper function to set the precision of double values

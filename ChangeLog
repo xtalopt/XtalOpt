@@ -29,7 +29,8 @@ Bundled newer Qt6 dependencies (md4c, b2) in Linux packages
 Moved application settings, state-file and results-file handling from engine to xtalopt
 Limited main code to current input and state formats
 Kept old input/state conversion in xtalopt/legacy; updated state version to 5
-Added a command-line option to convert old input and state files
+Added a command-line option to convert old input files and preview the conversion of state files
+Formula ranges (e.g., Ti2O4 - Ti6O12) now include every formula unit in between; old state files keep their compositions
 Added command-line summaries for template keywords and all xtalopt.in settings/defaults
 Unified xtalopt settings in one registry table (accessors, defaults, properties, validation)
 Revised command-line options and added stricter input checking

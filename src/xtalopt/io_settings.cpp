@@ -1393,8 +1393,8 @@ bool XtalOpt::processInputChemicalFormulas(QString s)
   // Input formula should all be of the same chemical system, and
   //   "full" chemical formula, i.e., proper combination of symbols
   //   and quantities, e.g., "Ti2O4" and not "TiO2".
-  // An entry can also be a hyphen-separated list of "supercells",
-  //   e.g., "Ti1O4 - Ti3O12".
+  // An entry can also be a hyphen-separated range of formula units,
+  //   e.g., "Ti2O4 - Ti6O12" for 2 to 6 units of Ti1O2.
   // If anything goes wrong, we will return false which quits the run.
   //   Examples of input formulae issues:
   //   - input formulae don't have correct format,
@@ -1448,23 +1448,20 @@ bool XtalOpt::processInputChemicalFormulas(QString s)
       return false;
     }
 
-    // Formulae at the both end must be equivalent, proper supercells,
-    //   and the second one being larger than the first.
-    double ratio = compareCompositions(comp1, comp2);
-    if (ratio == 0 || ratio != std::floor(ratio) || ratio < 1) {
+    // Formulae at the both end must be equivalent (samd composition), with the
+    //   second one not smaller than the first.
+    const uint units1 = comp1.getFormulaUnits();
+    const uint units2 = comp2.getFormulaUnits();
+    if (compareCompositions(comp1, comp2) == 0 || units2 < units1) {
       Common::error(QString("Incorrect chemical formula entry '%1'.").arg(formula));
       return false;
     }
 
-    // Now: comp2 is a "proper supercell" of (or equal to) comp1.
-    // Find the supercell ratio (largest expansion factor).
-    uint quantratio = static_cast<unsigned int>(ratio);
-
-    // Process all supercell formula and add them to composition list
-    for (uint i = 1; i <= quantratio; i++) {
+    // Add every formula unit count in the range
+    for (uint i = units1; i <= units2; i++) {
       QString frm = "";
       for (const auto& symb : comp1.getCompositionSymbols()) {
-        frm += symb + QString::number(comp1.getCount(symb) * i);
+        frm += symb + QString::number(comp1.getCount(symb) / units1 * i);
       }
       out.append(formulaToComposition(frm));
     }

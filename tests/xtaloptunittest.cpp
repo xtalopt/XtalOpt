@@ -308,6 +308,7 @@ private slots:
   void resultsOutputsAreStable();
 
   // Settings
+  void chemicalFormulaRangeIncludesEveryFormulaUnit();
   void settingsDefaultsMatchBuiltInDefaults();
   void settingsRegistryAppliesAndReadsScalars();
   void readOnlySearchDoesNotSaveHullSnapshot();
@@ -865,6 +866,20 @@ void XtalOptUnitTest::optimizedDepartureInvalidatesDerivedEvaluationState()
   QCOMPARE(xtal.getParetoFront(), -1);
   QVERIFY(std::isnan(xtal.getStrucObjValuesVec().at(0)));
   QCOMPARE(opt.getAllParentPoolStructures().size(), 0);
+}
+
+void XtalOptUnitTest::chemicalFormulaRangeIncludesEveryFormulaUnit()
+{
+  XtalOpt opt;
+  QVERIFY(opt.processInputChemicalFormulas("Ti2O4 - Ti5O10"));
+
+  QStringList formulas;
+  for (const auto& comp : opt.compList())
+    formulas.append(comp.getFormula());
+  QCOMPARE(formulas, QStringList({ "O4Ti2", "O6Ti3", "O8Ti4", "O10Ti5" }));
+
+  QVERIFY(!opt.processInputChemicalFormulas("Ti4O8 - Ti2O4"));
+  QVERIFY(!opt.processInputChemicalFormulas("Ti2O4 - Ti2O5"));
 }
 
 void XtalOptUnitTest::offspringReplacementUsesValidRunComposition()

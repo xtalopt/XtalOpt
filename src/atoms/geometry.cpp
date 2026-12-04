@@ -94,11 +94,6 @@ void reduceNNHistChunks(std::vector<double>& final, const std::vector<int>& tmp)
   }
 }
 
-unsigned int gcd(unsigned int a, unsigned int b)
-{
-  return b == 0 ? a : gcd(b, a % b);
-}
-
 } // namespace
 
 // Convert between the row-based cell matrix and a column-based lattice array.
@@ -2316,7 +2311,7 @@ unsigned int Geometry::getFormulaUnits() const
   if (counts.empty())
     return 0;
 
-  return std::accumulate(counts.begin(), counts.end(), counts[0], gcd);
+  return std::accumulate(counts.begin(), counts.end(), counts[0], Common::gcd);
 }
 
 QString Geometry::getCompositionString(bool reduceToEmpirical) const
