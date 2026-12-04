@@ -1227,7 +1227,7 @@ Default: 0.5</string>
           <item row="3" column="0" colspan="2">
            <widget class="QPushButton" name="push_sim_reset">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Re-examine the similarity of all structures (necessary after changing the above parameters).&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Re-examine the similarity of all structures. Changes to the above parameters are applied automatically.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="text">
              <string>Redetect Similarities</string>
@@ -1419,7 +1419,7 @@ Default: 0.5</string>
           <item row="5" column="0" colspan="2">
            <widget class="QPushButton" name="push_sim_reset_2">
             <property name="toolTip">
-             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Re-examine the similarity of all structures (necessary after changing the above parameters).&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Re-examine the similarity of all structures. Changes to the above parameters are applied automatically.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
             </property>
             <property name="text">
              <string>Redetect Similarities</string>

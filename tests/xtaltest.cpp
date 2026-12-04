@@ -761,7 +761,7 @@ void XtalTest::hullFormattingTest()
   const QString header = Xtal::getHullHeader(chemSystem);
   const QString entry = xtal.getHullEntry(chemSystem);
 
-  QVERIFY(header.contains("AboveHullAtm"));
+  QVERIFY(header.contains("AbovHullAtm"));
   QVERIFY(header.contains("Pareto"));
   QVERIFY(header.contains("Index"));
 

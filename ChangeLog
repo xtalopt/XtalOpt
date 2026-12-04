@@ -56,6 +56,7 @@ Improved handling of the extra input files copied into a structure directory
 Consistent legacy state-file conversion on Windows and other platforms
 Prevented new searches from silently reusing leftover structure directories
 Updated and revised the output status text in results.txt and GUI
+Renamed the hull.txt column AboveHullAtm to AbovHullAtm, matching results.txt
 Code now Warns about repeated single-value keywords in input and runtime files
 
 ===== Genetic operations

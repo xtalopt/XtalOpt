@@ -762,7 +762,7 @@ QString Xtal::getHullHeader(const QList<QString>& chemSystem)
     out += QString(" %1").arg(sym, 7);
   out += QString(" %1  # %2 %3 %4  %5")
            .arg("Enthalpy", 14)
-           .arg("AboveHullAtm", 14)
+           .arg("AbovHullAtm", 14)
            .arg("Pareto", 7)
            .arg("Index", 7)
            .arg("Tag");
